@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.rotinamais.reinodeferro",
+    "sha256_cert_fingerprints": ["51:2F:4C:AE:5D:43:69:A0:40:B1:CB:39:D6:4C:C7:FA:93:57:E2:FD:EB:8A:C8:56:C9:55:7B:20:EB:89:19:C0"]
+  }
+}]
