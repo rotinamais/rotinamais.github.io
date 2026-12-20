@@ -1,8 +1,26 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "io.github.rotinamais.reinodeferro",
-    "sha256_cert_fingerprints": ["51:2F:4C:AE:5D:43:69:A0:40:B1:CB:39:D6:4C:C7:FA:93:57:E2:FD:EB:8A:C8:56:C9:55:7B:20:EB:89:19:C0"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.rotinamais.reinodeferro",
+      "sha256_cert_fingerprints": [
+        "51:2F:4C:AE:5D:43:69:A0:40:B1:CB:39:D6:4C:C7:FA:93:57:E2:FD:EB:8A:C8:56:C9:55:7B:20:EB:89:19:C0"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.marcos.folio",
+      "sha256_cert_fingerprints": [
+        "C2:4C:56:B0:79:17:BC:86:E5:ED:0D:07:48:8F:5A:45:25:6F:AB:21:B6:5D:9E:31:96:88:8B:D8:52:AC:02:0B"
+      ]
+    }
   }
-}]
+]
