@@ -17,18 +17,6 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.marcos.folio",
-      "sha256_cert_fingerprints": [
-        "C2:4C:56:B0:79:17:BC:86:E5:ED:0D:07:48:8F:5A:45:25:6F:AB:21:B6:5D:9E:31:96:88:8B:D8:52:AC:02:0B"
-      ]
-    }
-  },
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
       "package_name": "com.marcos.pneusvzt",
       "sha256_cert_fingerprints": [
         "C2:4C:56:B0:79:17:BC:86:E5:ED:0D:07:48:8F:5A:45:25:6F:AB:21:B6:5D:9E:31:96:88:8B:D8:52:AC:02:0B"
