@@ -53,6 +53,7 @@ CIDADES = re.compile(r'\b(Vazante|Paracatu|Una[ií]|Patos de Minas|João Pinheir
 BOLSA = re.compile(r'ibovespa|\bB3\b|bolsa de valores|pregão|wall street|nasdaq|\bações\b', re.I)
 MINA = re.compile(r'minera(ção|dora)|minério|\bVale \(?VALE3|\bNexa\b', re.I)
 DIA = 864e5
+RESUMO = 550
 AGORA = int(time.time() * 1000)
 POR_CANAL, POR_CATEGORIA, POR_REGIAO, MIN = 15, 24, 60, 20
 
@@ -62,7 +63,11 @@ def texto(s, n):
     s = re.sub(r'<(script|style)\b.*?</\1>|<[^>]+>', ' ', s, flags=re.S | re.I)
     s = re.sub(r'\s+', ' ', s).strip()
     s = re.sub(r'\s*(The post|O post) .*$', '', s)
-    return s if len(s) <= n else s[:n].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
+    if len(s) <= n:
+        return s
+    # Corta no fim de uma frase; se não houver uma perto, corta na palavra
+    f = max(s.rfind(x, 0, n) for x in ('. ', '! ', '? '))
+    return s[:f + 1] if f > n * 0.55 else s[:n].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
 
 
 def data(s):
@@ -170,7 +175,9 @@ def ler(canal, antigas):
         if not (t and re.match(r'https?://', l)):
             continue
         l = re.sub(r'^http:', 'https:', l)
-        res = texto(c.get('description') or c.get('summary') or c.get('encoded'), 220)
+        res = texto(c.get('description') or c.get('summary'), RESUMO)
+        if len(res) < 200:                                # chamada muito curta: usa o começo do texto do canal
+            res = max(res, texto(c.get('encoded') or c.get('content'), RESUMO), key=len)
         tudo = t + ' ' + res
         k = next((v for p, v in cat.items() if p in l), None) if isinstance(cat, dict) else cat
         if t.startswith('Previsão do tempo') and 'Vazante' not in t:

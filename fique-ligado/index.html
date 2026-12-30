@@ -947,11 +947,11 @@
 
     /* Print / Save PDF */
     @media print {
-      header, .greeting-bar, main, footer, .toast-container, .reader-toolbar, .overlay {
+      header, .topo, main, footer, .toast-container, .reader-toolbar, .overlay {
         background: #fff !important;
         color: #000 !important;
       }
-      header, .greeting-bar, main, footer, .toast-container, .reader-toolbar, #settingsOverlay {
+      header, .topo, main, footer, .toast-container, .reader-toolbar, #settingsOverlay {
         display: none !important;
       }
       #readerOverlay {
@@ -988,6 +988,10 @@
     .passos { padding-left: 20px; display: grid; gap: 8px; font-size: 0.95rem; }
     html:not(.dark) .source-badge { color: var(--text) !important; }
     .card-img-wrap.sem-foto { aspect-ratio: auto !important; height: 46px; background: linear-gradient(120deg, #1E3A8A, #2563EB 65%, #B45309); }
+    /* Só a barra do nome fica fixa; o resto rola com a página */
+    .topo { background: var(--surface); border-bottom: 1px solid var(--border); padding-top: 10px; }
+    .card-excerpt { font-size: 0.95rem; line-height: 1.55; -webkit-line-clamp: 6; }
+    .summary-box { font-size: 1.08rem; line-height: 1.65; }
     .btn-mais { display: block; width: 100%; margin-top: 16px; padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--primary); font: 700 0.92rem 'Inter', sans-serif; cursor: pointer; }
     [hidden] { display: none !important; }
     .source-badge { max-width: 100%; white-space: normal; }
@@ -1053,6 +1057,11 @@
         </div>
       </div>
 
+    </div>
+  </header>
+
+  <div class="topo">
+    <div class="container">
       <!-- Saudação Cordial (2ª linha logo abaixo do título) -->
       <section class="greeting-bar" aria-label="Saudação">
         <div class="greeting-text">
@@ -1098,7 +1107,7 @@
 
       <nav class="tabs" id="categoryTabs"></nav>
     </div>
-  </header>
+  </div>
 
   <main class="container">
     <section class="edition-date-bar" aria-label="Data da edição">
