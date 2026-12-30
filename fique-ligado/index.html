@@ -994,6 +994,7 @@
     .summary-box { font-size: 1.08rem; line-height: 1.65; }
     .reader-body:has(p) { margin-top: 20px; }
     .reader-body .nota-ia { font: 400 0.8rem/1.4 'Inter', sans-serif; color: var(--text-muted); }
+    .conta { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); overflow-wrap: anywhere; }
     .btn-mais { display: block; width: 100%; margin-top: 16px; padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--primary); font: 700 0.92rem 'Inter', sans-serif; cursor: pointer; }
     [hidden] { display: none !important; }
     .source-badge { max-width: 100%; white-space: normal; }
@@ -1156,11 +1157,18 @@
       </div>
 
       <details class="acc" open>
-        <summary>👤 Seu nome <span>▾</span></summary>
+        <summary>👤 Conta e nome <span>▾</span></summary>
         <div class="acc-body">
           <div class="field-row">
             <span id="profileStatus">Visitante</span>
             <button class="btn-ghost" onclick="toggleLogin()" id="loginBtn">Sair</button>
+          </div>
+          <div id="contaGoogle" class="conta" hidden>
+            <p id="contaTexto"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-ghost" id="contaEntrar" onclick="botaoSincronizar()">Entrar com Google</button>
+              <button class="btn-ghost" id="contaSair" onclick="sairGoogle()" hidden>Sair da conta</button>
+            </div>
           </div>
           <label style="color:var(--text-muted); font-size:0.78rem;">Nome exibido na saudação:</label>
           <div style="display:flex; gap:8px;">
@@ -1420,6 +1428,7 @@
       savedIds: [],
       fontesOcultas: [],
       salvas: {},
+      marcas: {},
       readerSize: 18,
       readerSerif: false
     };
@@ -1430,6 +1439,7 @@
     let currentArticleId = null;
 
     function persist() {
+      mudou();
       try { localStorage.setItem('fiqueLigadoState', JSON.stringify(state)); } catch (e) {}
     }
 
@@ -1509,6 +1519,7 @@
       document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
     }
     function toggleTheme() {
+      state.prefsEm = Date.now();
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyTheme();
       persist();
@@ -1519,6 +1530,7 @@
       document.body.classList.add('bg-' + state.bgPattern);
     }
     function setBgPattern(val) {
+      state.prefsEm = Date.now();
       state.bgPattern = val;
       applyBgPattern();
       persist();
@@ -1532,6 +1544,7 @@
       });
     }
     function setWidth(w) {
+      state.prefsEm = Date.now();
       state.width = w;
       applyWidth();
       persist();
@@ -1704,12 +1717,14 @@
       if (state.savedIds.includes(id)) {
         state.savedIds = state.savedIds.filter(x => x !== id);
         delete state.salvas[id];
+        state.marcas[id] = Date.now();
         showSimpleToast('Removida dos salvos.');
       } else {
         const materia = achar(id);
         if (!materia) return;
         state.savedIds.push(id);
         state.salvas[id] = materia;
+        state.marcas[id] = Date.now();
         showSimpleToast('Matéria salva em seus favoritos!');
       }
       persist();
@@ -1768,12 +1783,14 @@
     }
 
     function adjustFont(delta) {
+      state.prefsEm = Date.now();
       state.readerSize = Math.max(14, Math.min(26, state.readerSize + delta));
       document.documentElement.style.setProperty('--reader-size', state.readerSize + 'px');
       persist();
     }
 
     function toggleFontFamily() {
+      state.prefsEm = Date.now();
       state.readerSerif = !state.readerSerif;
       document.documentElement.style.setProperty('--reader-font', state.readerSerif ? "'Merriweather', Georgia, serif" : "'Inter', system-ui, sans-serif");
       document.getElementById('fontFamilyBtn').textContent = state.readerSerif ? 'Sans' : 'Serif';
@@ -1802,6 +1819,7 @@
     function saveUserName() {
       const val = document.getElementById('userNameInput').value.trim();
       if (val) {
+        state.prefsEm = Date.now();
         state.userName = val;
         state.loggedIn = true;
         persist();
@@ -1812,6 +1830,7 @@
     }
 
     function toggleLogin() {
+      state.prefsEm = Date.now();
       state.loggedIn = !state.loggedIn;
       persist();
       updateGreetingAndDate();
@@ -1839,6 +1858,7 @@
         c.type = 'checkbox';
         c.checked = !state.fontesOcultas.includes(s);
         c.onchange = () => {
+          state.prefsEm = Date.now();
           state.fontesOcultas = c.checked ? state.fontesOcultas.filter(x => x !== s) : [...state.fontesOcultas, s];
           persist();
           renderFeed();
@@ -1946,7 +1966,137 @@
     document.getElementById('instalarBtn').hidden = INSTALADO;
     document.getElementById('fullscreenBtn').hidden = INSTALADO || !document.documentElement.requestFullscreen;
 
+    // ---------- Conta Google: leva salvos, nome e preferências de um aparelho para outro ----------
+    // Os dados ficam numa área reservada do Drive da própria pessoa (drive.appdata). O app não vê os outros arquivos.
+    // O ID abaixo é público por natureza; enquanto estiver vazio, a opção não aparece.
+    const GOOGLE_ID = '';
+    const VOLTA = location.origin + location.pathname.replace(/index\.html$/, '');
+    const PREFS = ['userName', 'loggedIn', 'theme', 'bgPattern', 'width', 'fontesOcultas', 'readerSize', 'readerSerif'];
+    let token = null, espera = 0, aplicando = false;
+
+    const guarda = {
+      ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+      por(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+
+    function entrarGoogle() {
+      if (navigator.onLine === false) return showSimpleToast('Sem internet para entrar agora.');
+      const estado = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+      guarda.por('fiqueLigadoLogin', { estado, em: Date.now() });
+      const p = new URLSearchParams({
+        client_id: GOOGLE_ID, redirect_uri: VOLTA, response_type: 'token', state: estado,
+        scope: 'openid email profile https://www.googleapis.com/auth/drive.appdata'
+      });
+      if (state.conta) p.set('login_hint', state.conta.email); else p.set('prompt', 'select_account');
+      location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p);
+    }
+
+    async function google(url, op = {}) {
+      const r = await fetch(url, Object.assign({}, op, { headers: Object.assign({ Authorization: 'Bearer ' + token.t }, op.headers) }));
+      if (r.status === 401) { token = null; }
+      if (!r.ok) throw new Error('Google ' + r.status);
+      return r.json();
+    }
+
+    // Volta da tela do Google: o token vem no # do endereço
+    async function voltarDoGoogle() {
+      const h = new URLSearchParams(location.hash.slice(1)), pedido = guarda.ler('fiqueLigadoLogin');
+      if (!h.get('state')) return;
+      history.replaceState(null, '', location.pathname);
+      guarda.por('fiqueLigadoLogin', null);
+      if (!pedido || pedido.estado !== h.get('state') || Date.now() - pedido.em > 15 * 60000) return;
+      if (!h.get('access_token')) return showSimpleToast('Login cancelado.');
+      token = { t: h.get('access_token'), ate: Date.now() + (Number(h.get('expires_in')) - 60) * 1000 };
+      if (!(h.get('scope') || '').includes('drive.appdata')) return showSimpleToast('Faltou permitir o espaço do app no Drive. Entre de novo e marque a opção.');
+      try {
+        const u = await google('https://www.googleapis.com/oauth2/v3/userinfo');
+        const outra = state.conta && state.conta.id !== u.sub;
+        state.conta = { id: u.sub, email: u.email, nome: u.given_name || u.name || '' };
+        if (outra) { state.savedIds = []; state.salvas = {}; state.marcas = {}; state.prefsEm = 0; }
+        await sincronizar();
+        if (!state.userName && state.conta.nome) { state.userName = state.conta.nome; state.loggedIn = true; persist(); }
+        aplicarTudo();
+        showSimpleToast('Conta conectada e salvos sincronizados.');
+      } catch (e) { showSimpleToast('Não consegui falar com o Google. Tente de novo.'); }
+    }
+
+    function juntar(fora) {
+      const daqui = state.salvas, ids = new Set([...Object.keys(daqui), ...Object.keys(fora.salvas || {}), ...Object.keys(state.marcas), ...Object.keys(fora.marcas || {})]);
+      const salvas = {}, marcas = {};
+      ids.forEach(id => {
+        const a = state.marcas[id] || (daqui[id] ? 1 : 0), b = (fora.marcas || {})[id] || ((fora.salvas || {})[id] ? 1 : 0);
+        const m = a >= b ? daqui[id] : fora.salvas[id];
+        if (m && Number.isSafeInteger(m.id) && /^(https:\/\/|$)/.test(m.link || '')) salvas[id] = m;
+        marcas[id] = Math.max(a, b);
+      });
+      state.salvas = salvas;
+      state.marcas = marcas;
+      state.savedIds = Object.keys(salvas).map(Number);
+      if ((fora.prefsEm || 0) > (state.prefsEm || 0)) {
+        PREFS.forEach(k => { if (fora.prefs && k in fora.prefs && typeof fora.prefs[k] === typeof state[k]) state[k] = fora.prefs[k]; });
+        state.prefsEm = fora.prefsEm;
+      }
+    }
+
+    async function sincronizar() {
+      const D = 'https://www.googleapis.com/drive/v3/files', U = 'https://www.googleapis.com/upload/drive/v3/files';
+      const l = await google(D + "?spaces=appDataFolder&fields=files(id)&orderBy=createdTime&q=name%3D'fique-ligado.json'");
+      let id = l.files[0] && l.files[0].id;
+      if (id) juntar(await google(`${D}/${id}?alt=media`));
+      else id = (await google(D + '?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'fique-ligado.json', parents: ['appDataFolder'] }) })).id;
+      const prefs = {};
+      PREFS.forEach(k => { prefs[k] = state[k]; });
+      await google(`${U}/${id}?uploadType=media&fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ salvas: state.salvas, marcas: state.marcas, prefs, prefsEm: state.prefsEm || 0 }) });
+      state.sincronizado = Date.now();
+      state.pendente = false;
+      aplicando = true; persist(); aplicando = false;
+      mostrarConta();
+    }
+
+    // Chamada a cada mudança salva no aparelho
+    function mudou() {
+      if (aplicando || !state.conta) return;
+      state.pendente = true;
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        if (token && token.ate > Date.now()) sincronizar().catch(mostrarConta); else mostrarConta();
+      }, 3000);
+    }
+
+    function aplicarTudo() {
+      applyTheme(); applyBgPattern(); applyWidth(); updateGreetingAndDate(); updateProfileUI(); renderTabs(); renderSources(); renderFeed();
+      document.getElementById('bgPatternSelect').value = state.bgPattern;
+      document.getElementById('userNameInput').value = state.userName;
+      mostrarConta();
+    }
+
+    function botaoSincronizar() {
+      if (token && token.ate > Date.now()) sincronizar().then(() => { aplicarTudo(); showSimpleToast('Tudo sincronizado.'); }).catch(() => showSimpleToast('Não consegui sincronizar. Tente de novo.'));
+      else entrarGoogle();
+    }
+
+    function sairGoogle() {
+      token = null;
+      delete state.conta;
+      delete state.sincronizado;
+      state.pendente = false;
+      persist();
+      mostrarConta();
+      showSimpleToast('Conta desconectada. Os salvos continuam neste aparelho.');
+    }
+
+    function mostrarConta() {
+      document.getElementById('contaGoogle').hidden = !GOOGLE_ID;
+      const c = state.conta;
+      document.getElementById('contaTexto').textContent = !c ? 'Entre para ter seus salvos, nome e preferências no Android e no iPhone.'
+        : c.email + (state.pendente ? ' • há mudanças para sincronizar' : state.sincronizado ? ' • sincronizado ' + quando(state.sincronizado).dateLabel.replace(' • ', ' às ').toLowerCase() : '');
+      document.getElementById('contaEntrar').textContent = c ? 'Sincronizar agora' : 'Entrar com Google';
+      document.getElementById('contaSair').hidden = !c;
+    }
+
     init();
+    mostrarConta();
+    voltarDoGoogle();
     carregarNoticias();
     // Ao voltar para o app depois de um tempo, busca de novo
     document.addEventListener('visibilitychange', () => {
