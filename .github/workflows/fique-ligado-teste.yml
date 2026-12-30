@@ -1,0 +1,9 @@
+name: Fique Ligado - teste dos canais
+on: {push: {branches: [fique-ligado-teste]}}
+permissions: {contents: read}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sonda.py
