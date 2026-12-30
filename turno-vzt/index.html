@@ -261,6 +261,9 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
     .rel-varios { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
     .rel-turno .on, .rel-varios .on { background: #f59e0b; border-color: #f59e0b; color: #0f172a; }
     #rel .rel-k { margin: 12px 0 0; }
+    .pn-num { display: inline-block; background: #f59e0b; color: #0f172a; border-radius: 6px; padding: 0 7px; font-weight: 700; letter-spacing: .02em; }
+    .pn-busca { width: 100%; min-height: 48px; margin: 12px 0 4px; padding: 0 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 17px; }
+    .rel-k div { padding: 10px 8px; font-size: 12px; overflow-wrap: normal; }
   </style>
 <style>[hidden]{display:none!important}
 .fl{background:#1e293b;border:1px solid #f59e0b;border-radius:12px;padding:14px 16px;margin-bottom:12px;color:#f8fafc;font-size:15px;line-height:1.4}
@@ -922,7 +925,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       var blocoObs = obsGerais ? '\n\n*4. OBSERVAÇÕES DO TURNO*\n' + obsGerais : '';
       var numFechamento = obsGerais ? '5' : '4';
 
-      var resumo = '*TROCA DE TURNO E 5S MANUTENÇÃO PH-VZT*\n📅 Data: ' + data + ' | ⏰ ' + turno + '\n👷 Responsável: ' + resp + '\n✅ Salvo: ' + (idEdicaoAtual || ultimoIdSalvo) + '\n\n*1. INFRAESTRUTURA & 5S (RECEB. / ENTREGA)*\n' + txtInfra.trim() + '\n\n*2. ATIVIDADES EXECUTADAS (' + executadas.length + ')*\n' + txtExec + '\n\n*3. PENDÊNCIAS (' + pendentes.length + ')*\n' + txtPend + blocoObs + '\n\n*' + numFechamento + '. FECHAMENTO PCM*\n• OSs Empilhadas: ' + (document.getElementById('chk-os-empilhadas').checked ? 'SIM' : 'NÃO') + '\n• OSs Fechadas: ' + (document.getElementById('chk-os-fechadas').checked ? 'SIM' : 'NÃO') + '\n• PMPs Fechados: ' + (document.getElementById('chk-pmp-fechados').checked ? 'SIM' : 'NÃO');
+      var resumo = '*TROCA DE TURNO E 5S MANUTENÇÃO PH-VZT*\n📅 Data: ' + data + ' | ⏰ ' + turno + '\n👷 Responsável: ' + resp + '\n✅ Salvo: ' + codigo(idEdicaoAtual || ultimoIdSalvo) + '\n\n*1. INFRAESTRUTURA & 5S (RECEB. / ENTREGA)*\n' + txtInfra.trim() + '\n\n*2. ATIVIDADES EXECUTADAS (' + executadas.length + ')*\n' + txtExec + '\n\n*3. PENDÊNCIAS (' + pendentes.length + ')*\n' + txtPend + blocoObs + '\n\n*' + numFechamento + '. FECHAMENTO PCM*\n• OSs Empilhadas: ' + (document.getElementById('chk-os-empilhadas').checked ? 'SIM' : 'NÃO') + '\n• OSs Fechadas: ' + (document.getElementById('chk-os-fechadas').checked ? 'SIM' : 'NÃO') + '\n• PMPs Fechados: ' + (document.getElementById('chk-pmp-fechados').checked ? 'SIM' : 'NÃO');
       document.getElementById('texto-wpp').value = resumo;
     };
 
@@ -944,8 +947,8 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       idEdicaoAtual = id;
       ultimoPayloadEnviado = '';
       document.getElementById('banner-edicao').classList.remove('hidden');
-      document.getElementById('label-id-edicao').innerText = id;
-      document.getElementById('badge-status').innerText = 'Editando ' + id;
+      document.getElementById('label-id-edicao').innerText = codigo(id);
+      document.getElementById('badge-status').innerText = 'Editando ' + codigo(id);
       document.getElementById('badge-status').className = 'hidden md:inline-block text-xs bg-amber-950 text-amber-400 px-2.5 py-1 rounded-full border border-amber-600';
 
       var btn = document.getElementById('btn-enviar');
@@ -1008,6 +1011,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       }
 
       if (rascunho) return;
+      if (reg.numero) numeros[reg.id] = reg.numero;
       entrarModoEdicao(reg.id);
       assinaturaSalva = assinaturaTurno();
       mudarAba('checklist');
@@ -1032,6 +1036,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
           var reg = res.registro;
           var confirmar = confirm(
             'Deseja carregar o ÚLTIMO relatório enviado para edição?\n\n' +
+            (reg.numero ? '• Relatório: ' + reg.numero + '\n' : '') +
             '• Data: ' + reg.data + '\n' +
             '• Turno: ' + reg.turno + '\n' +
             '• Responsável: ' + reg.responsavel + '\n' +
@@ -1197,6 +1202,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
             document.getElementById('aviso-rascunho').classList.add('hidden');
             ultimoPayloadEnviado = assinaturaAtual;
             ultimoIdSalvo = res.idRegistro;
+            if (res.numero) numeros[res.idRegistro] = res.numero;
             idEdicaoAtual = null;
             document.getElementById('banner-edicao').classList.add('hidden');
 
@@ -1405,6 +1411,10 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       }).obterListas();
     }
 
+    // Número curto do relatório (T0001). Sem ele, mostra o código antigo
+    var numeros = {};
+    function codigo(id) { return numeros[id] || id; }
+
     /* ===== GUARDADO NO CELULAR ===== */
     function lerGuardado(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
     function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -1561,6 +1571,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
     function montarFiltros() {
       var d = pn.dados;
       pn.mapa = {};
+      d.relatorios.concat(d.log || []).forEach(function(x) { if (x.num) numeros[x.id] = x.num; });
       d.frota.forEach(function(f) { pn.mapa[f.t] = f; });
       encher('pf-letra', d.escala.map(function(e) { return [e.l, 'Letra ' + e.l]; }), 'Todas');
       encher('pf-area', unicos(d.frota.map(function(f) { return f.c; })).map(function(c) { return [c, nomeArea(c)]; }), 'Todas');
@@ -1813,7 +1824,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
         if (semN.length) av.push('Responsável não identificado: <b>' + semN.map(function(r) { return '"' + esc(r.r) + '" em ' + br(r.d); }).join(', ') + '</b>.');
         h += '<div class="pn-grade">' + caixa(av.length ? 'c7' : 'c12', 'Relatórios recebidos', c.lanc.length + ' relatórios no filtro. Toque para abrir.', c.lanc.map(function(r, i) {
           var e = r.a.filter(function(a) { return a[0]; }).length;
-          return '<button type="button" class="pn-lanc" onclick="painelLanc(' + i + ',this)"><b>' + br(r.d) + ' · ' + (r.n ? 'Noite' : 'Dia') + ' · Letra ' + r.l + '</b><small>' + esc(r.r) + ' · ' + e + ' executadas, ' + (r.a.length - e) + ' pendentes</small></button>';
+          return '<button type="button" class="pn-lanc" onclick="painelLanc(' + i + ',this)"><b>' + (r.num ? r.num + ' · ' : '') + br(r.d) + ' · ' + (r.n ? 'Noite' : 'Dia') + ' · Letra ' + r.l + '</b><small>' + esc(r.r) + ' · ' + e + ' executadas, ' + (r.a.length - e) + ' pendentes</small></button>';
         }).join('')) + (av.length ? caixa('c5', 'Dados para conferir', 'O que o painel ajustou ou não conseguiu identificar.', '<div class="pn-det">' + av.map(function(a) { return '<div>' + a + '</div>'; }).join('') + '</div>') : '') + '</div>';
       }
       if (pn.aba === 'log') {
@@ -1839,11 +1850,11 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
           if (x !== dia) { dia = x; corpo += '<p class="pn-logdia">' + SEM[new Date(x + 'T00:00:00Z').getUTCDay()] + ', ' + br(x) + '</p>'; }
           var ev = e.ev === 'Salvo' ? ['ok', '✓ Salvo'] : e.ev === 'Corrigido' ? ['info', '✎ Corrigido'] : e.ev === 'Excluído' ? ['meio', '🗑️ Excluído'] : e.ev === 'Começou' ? (e.aberto ? ['meio', 'Preenchendo'] : ['mal', '✕ Começou e não salvou']) : ['mal', '✕ Não salvo'];
           var vivo = e.id && !excl[e.id];
-          corpo += '<button type="button" class="pn-log" onclick="painelLog(this)"><time>' + e.q.slice(11, 16) + '</time><div>' + esc(e.r || 'Sem nome') + ' <span class="pn-ev ' + ev[0] + '">' + ev[1] + '</span><small>' + (e.d ? 'Turno ' + (e.n ? 'da noite' : 'do dia') + ' de ' + br(e.d) + ' · Letra ' + e.l : '') + (e.id ? ' · <span style="white-space:nowrap">' + esc(e.id) + '</span>' : '') + '</small>' + (e.det ? '<small>' + esc(e.det) + '</small>' : '') + '</div></button>' +
+          corpo += '<button type="button" class="pn-log" onclick="painelLog(this)"><time>' + e.q.slice(11, 16) + '</time><div>' + (e.num ? '<b class="pn-num">' + esc(e.num) + '</b> ' : '') + esc(e.r || 'Sem nome') + ' <span class="pn-ev ' + ev[0] + '">' + ev[1] + '</span><small>' + (e.d ? 'Turno ' + (e.n ? 'da noite' : 'do dia') + ' de ' + br(e.d) + ' · Letra ' + e.l : '') + (e.id && !e.num ? ' · <span style="white-space:nowrap">' + esc(e.id) + '</span>' : '') + '</small>' + (e.det ? '<small>' + esc(e.det) + '</small>' : '') + '</div></button>' +
             (vivo ? botoesAdmin(e.id, e.d, e.n) : soVer() ? '' : '<div class="pn-adm"><button type="button" class="mal" data-adm="log" data-id="' + esc(e.id || '') + '" data-q="' + esc(e.q) + '" data-ev="' + esc(e.ev) + '" data-r="' + esc(e.r) + '">🗑️ Apagar do log</button></div>').replace('pn-adm"', 'pn-adm hidden"');
         });
         h += '<div class="pn-grade">' + caixa('c12', 'Log de lançamentos', 'Data e hora em que cada relatório foi lançado, com o responsável. Toque em uma linha para ver o relatório' + (soVer() ? '' : ', editar ou excluir') + '.',
-          '<button type="button" class="pn-rel" onclick="relAbrir(\'' + (d.ultimo && c.noPer(d.ultimo.d) ? d.ultimo.d + '\',' + d.ultimo.n : (pn.ate < d.agora.slice(0, 10) ? pn.ate : d.agora.slice(0, 10)) + '\',0') + ')">📄 Relatório do turno</button><div class="pn-tres"><div><b>' + quantos('Salvo') + '</b>salvos</div><div><b>' + quantos('Corrigido') + '</b>correções</div><div><b>' + (quantos('Começou') + quantos('Não salvo')) + '</b>não salvos</div></div>' + (corpo || 'Nenhum lançamento neste período.')) + '</div>';
+          '<button type="button" class="pn-rel" onclick="relAbrir(\'' + (d.ultimo && c.noPer(d.ultimo.d) ? d.ultimo.d + '\',' + d.ultimo.n : (pn.ate < d.agora.slice(0, 10) ? pn.ate : d.agora.slice(0, 10)) + '\',0') + ')">📄 Relatório do turno</button><div class="pn-tres"><div><b>' + quantos('Salvo') + '</b>salvos</div><div><b>' + quantos('Corrigido') + '</b>correções</div><div><b>' + (quantos('Começou') + quantos('Não salvo')) + '</b>não salvos</div></div>' + (corpo ? '<input type="search" class="pn-busca" placeholder="Buscar número ou nome" aria-label="Buscar no log" oninput="painelBuscar(this.value)"><div id="pn-loglista">' + corpo + '</div><p id="pn-lognada" class="hidden">Nada encontrado neste período. Mude o mês para procurar em outro.</p>' : 'Nenhum lançamento neste período.')) + '</div>';
       }
       $('pn-graficos').innerHTML = h;
     };
@@ -1873,7 +1884,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       var t = b.dataset, texto = b.innerText;
       if (soVer()) return;
       if (!pnAcesso) { $('painel-rolagem').scrollTop = 0; $('pn-erro').innerText = 'Entre com a senha para editar ou excluir.'; return; }
-      if (t.adm === 'excluir' && !confirm('EXCLUIR o relatório ' + t.id + '?\n\nEle sai do painel e das abas da planilha. Uma cópia fica guardada na aba Excluidos.')) return;
+      if (t.adm === 'excluir' && !confirm('EXCLUIR o relatório ' + codigo(t.id) + '?\n\nEle sai do painel e das abas da planilha. Uma cópia fica guardada na aba Excluidos.')) return;
       if (t.adm === 'log' && !confirm('Apagar esta linha do log? Isso não pode ser desfeito.')) return;
       b.disabled = true; b.innerText = 'Aguarde...';
       function volta(msg) { b.disabled = false; b.innerText = texto; if (msg) alert(msg); }
@@ -1895,6 +1906,19 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       else if (t.adm === 'excluir') run.excluirTurnoAdmin(pnAcesso, t.id);
       else run.apagarLogAdmin(pnAcesso, t.q, t.ev, t.r, t.id || '');
     });
+    // Aceita T0026, 26 ou parte do nome
+    window.painelBuscar = function(v) {
+      var q = plano(v).trim(), n = /^(PH-VZT-)?T?0*(\d+)$/.exec(q), dia = null, tem = 0, algum = 0;
+      Array.prototype.forEach.call($('pn-loglista').children, function(x) {
+        if (x.classList.contains('pn-logdia')) { if (dia) dia.classList.toggle('hidden', !tem); dia = x; tem = 0; return; }
+        if (!x.classList.contains('pn-log')) { x.classList.add('hidden'); return; }
+        var num = x.querySelector('.pn-num'), ok = !q || (n ? Boolean(num) && Number(num.innerText.slice(1)) === Number(n[2]) : plano(x.innerText).indexOf(q) >= 0);
+        x.classList.toggle('hidden', !ok);
+        if (ok) { tem++; algum++; }
+      });
+      if (dia) dia.classList.toggle('hidden', !tem);
+      $('pn-lognada').classList.toggle('hidden', Boolean(algum));
+    };
     window.painelLog = function(el) {
       var p = el.nextElementSibling;
       if (p && p.classList.contains('pn-adm')) p.classList.toggle('hidden');
@@ -1923,7 +1947,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       var tags = {};
       r.a.forEach(function(a) { (a[0] ? m.ex : m.pe).push(a); if (a[0] && a[3]) m.lib++; if (a[0] && a[1] !== 'SOF') tags[a[1]] = 1; });
       m.eq = Object.keys(tags).length;
-      m.arquivo = dia + (n ? ' Noite' : ' Dia') + ' Letra ' + letra + ' ' + String(r.r).replace(/[^A-Za-z\u00c0-\u00ff0-9 ]/g, '').trim() + ' ' + r.id + '.pdf';
+      m.arquivo = dia + (n ? ' Noite' : ' Dia') + ' Letra ' + letra + ' ' + String(r.r).replace(/[^A-Za-z\u00c0-\u00ff0-9 ]/g, '').trim() + ' ' + (r.num || r.id) + '.pdf';
       return m;
     }
     function linhas5S(r) {
@@ -1995,7 +2019,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
         P.texto('Relatório de turno', E + 52, 48, 18, TXT, 1);
         P.texto('Troca de turno e 5S · Manutenção PH-VZT', E + 52, 64, 10, CZ);
         P.texto(m.titulo, D, 48, 13, TXT, 1, 1);
-        P.texto(cont ? 'continuação' : m.r.id, D, 64, 10, CZ, 0, 1);
+        P.texto(cont ? 'continuação' : m.r.num ? 'PH-VZT-' + m.r.num : m.r.id, D, 64, 10, CZ, 0, 1);
         P.caixa(E, 80, D - E, 2, VM);
         y = 94;
       }
@@ -2046,7 +2070,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
 
     function textoDoTurno(m) {
       var r = m.r, n = r.obs ? 5 : 4;
-      return '*TROCA DE TURNO E 5S MANUTENÇÃO PH-VZT*\n📅 Data: ' + brAno(m.dia) + ' | ⏰ ' + m.hora + ' | Letra ' + m.letra + '\n👷 Responsável: ' + r.r + '\n✅ Salvo: ' + r.id +
+      return '*TROCA DE TURNO E 5S MANUTENÇÃO PH-VZT*\n📅 Data: ' + brAno(m.dia) + ' | ⏰ ' + m.hora + ' | Letra ' + m.letra + '\n👷 Responsável: ' + r.r + '\n✅ Salvo: ' + (r.num || r.id) +
         '\n\n*1. INFRAESTRUTURA & 5S (RECEB. / ENTREGA)*\n' + linhas5S(r).join('\n') +
         '\n\n*2. ATIVIDADES EXECUTADAS (' + m.ex.length + ')*\n' + (m.ex.map(function(a) { return '• ' + a[1] + ': ' + a[2] + ' (Lib: ' + (a[3] ? 'SIM' : 'NÃO') + ')'; }).join('\n') || '- Nenhuma registrada') +
         '\n\n*3. PENDÊNCIAS (' + m.pe.length + ')*\n' + (m.pe.map(function(a) { return '• ' + a[1] + ': ' + a[2]; }).join('\n') || '- Nenhuma pendência') +
@@ -2060,6 +2084,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       var r = t.filter(function(x) { return x.id === rel.id; })[0] || t[t.length - 1], m = modeloTurno(rel.dia, rel.n, letraDoTurno(rel.dia, rel.n, d.escala), r);
       var h = '<section><h3>' + m.nome + '<span>' + m.titulo + ' · ' + m.hora + ' · Letra ' + m.letra + '</span></h3>';
       function lista(ls, lib) { return ls.map(function(a) { return '<li><b>' + esc(a[1]) + '</b> ' + esc(a[2]) + (lib ? ' <em class="' + (a[3] ? 'ok">Liberado' : 'mal">Não liberado') + '</em>' : '') + '</li>'; }).join('') || '<li>Nenhuma.</li>'; }
+      if (r && r.num) h = h.replace('<h3>', '<h3><b class="pn-num">' + esc(r.num) + '</b> ');
       if (!r) h += '<p>' + (d.agora < (rel.n ? somaDias(rel.dia, 1) + ' 06:00' : rel.dia + ' 18:00') ? 'Este turno ainda não terminou.' : 'Nenhum relatório salvo na planilha para este turno.') + '</p>';
       else h += '<p>Responsável: <b>' + esc(r.r) + '</b></p>' + (t.length > 1 ? '<p class="rel-varios">Este turno tem ' + t.length + ' relatórios:' + t.map(function(x) { return '<button type="button" class="' + (x === r ? 'on' : '') + '" onclick="relAbrir(\'' + rel.dia + '\',' + rel.n + ',\'' + esc(x.id) + '\')">' + esc(x.reg.slice(0, 5) + ' ' + x.reg.slice(11, 16)) + '</button>'; }).join('') + '</p>' : '') +
         '<div class="rel-k"><div><b>' + m.ex.length + '</b>executadas</div><div><b>' + m.eq + '</b>equipamentos</div><div><b>' + m.pe.length + '</b>pendências</div></div>' +

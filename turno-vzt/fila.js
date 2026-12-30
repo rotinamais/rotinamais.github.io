@@ -45,7 +45,7 @@ var Fila = (function() {
           p = p.then(function() {
             if (falta || !link) { falta++; return; }
             return chamar(link, 'salvarTurnoCompleto', [it.payload], 90000).then(function(r) {
-              if (r && r.sucesso) { it.estado = 'enviado'; it.id = r.idRegistro; it.hora = r.hora; it.enviadoEm = Date.now(); it.cab = it.payload.cabecalho; delete it.payload; }
+              if (r && r.sucesso) { it.estado = 'enviado'; it.id = r.numero || r.idRegistro; it.hora = r.hora; it.enviadoEm = Date.now(); it.cab = it.payload.cabecalho; delete it.payload; }
               else if (r && r.duplicado) { it.estado = 'duplicado'; it.recado = r.mensagem; }
               else if (r && /^Outro turno/.test(r.mensagem)) { falta++; return; }
               else { it.estado = 'recusado'; it.recado = (r && r.mensagem) || 'A planilha não aceitou.'; }
