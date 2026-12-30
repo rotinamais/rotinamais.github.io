@@ -59,8 +59,10 @@ POR_CANAL, POR_CATEGORIA, POR_REGIAO, MIN = 15, 24, 60, 20
 
 
 def texto(s, n):
-    s = html.unescape(html.unescape(s or ''))
-    s = re.sub(r'<(script|style)\b.*?</\1>|<[^>]+>', ' ', s, flags=re.S | re.I)
+    # Tira as etiquetas antes e depois de decodificar: legendas de foto vêm com HTML dentro de atributos
+    for _ in range(3):
+        s = html.unescape(re.sub(r'<(script|style)\b.*?</\1>|<[^>]+>', ' ', s or '', flags=re.S | re.I))
+    s = re.sub(r'<[^>]+>', ' ', s)
     s = re.sub(r'\s+', ' ', s).strip()
     s = re.sub(r'\s*(The post|O post) .*$', '', s)
     if len(s) <= n:
