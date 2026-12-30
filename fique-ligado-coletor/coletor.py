@@ -69,6 +69,8 @@ def data(s):
     s = (s or '').strip()
     try:
         d = parsedate_to_datetime(s)
+        if d.tzinfo is None and s.endswith('-0000'):   # o g1 usa -0000 para dizer UTC
+            d = d.replace(tzinfo=timezone.utc)
     except Exception:
         try:
             d = datetime.fromisoformat(s.replace('Z', '+00:00'))

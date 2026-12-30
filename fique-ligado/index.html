@@ -1883,7 +1883,7 @@
       const seguro = u => /^https:\/\//.test(u || '') ? u : '';
       return (Array.isArray(lista) ? lista : [])
         .filter(x => x && Number.isSafeInteger(x.id) && x.titulo && x.fonte && seguro(x.link) && x.data > 0)
-        .sort((a, b) => b.data - a.data)
+        .sort((a, b) => (b.destaque && b.categoria === 'Minha região' ? 1 : 0) - (a.destaque && a.categoria === 'Minha região' ? 1 : 0) || b.data - a.data)
         .map(x => Object.assign({
           id: x.id, featured: !!x.destaque, category: String(x.categoria || 'Outros'), source: String(x.fonte),
           title: String(x.titulo), summary: String(x.resumo || ''), image: seguro(x.imagem),
