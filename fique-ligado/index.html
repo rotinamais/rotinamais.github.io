@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Fique Ligado" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple.png" />
+  <title>Fique Ligado — Sua informação em tempo real</title>
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E3A8A'/%3E%3Cstop offset='100%25' stop-color='%23B45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 24c0-3 2-5 5-5h14c3 0 5 2 5 5v10c0 3-2 5-5 5H21c-3 0-5-2-5-5V24z' fill='%23fff'/%3E%3Cpath d='M40 27l8-5v14l-8-5v-4z' fill='%23FDE68A'/%3E%3Ccircle cx='28' cy='29' r='5' fill='%231E3A8A'/%3E%3Cpath d='M46 14a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0v-4a4 4 0 0 1 4-4z' fill='%23F59E0B'/%3E%3C/svg%3E" />
+  <style>
+    @font-face { font-family: 'Inter'; src: url(inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: 'Merriweather'; src: url(merri4.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Merriweather'; src: url(merri7.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --primary: #1E3A8A;
+      --primary-hover: #1D4ED8;
+      --accent: #B45309;
+      --accent-soft: #FEF3C7;
+      --badge-bg: #EFF6FF;
+      --badge-text: #1E3A8A;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+      --max-w: 1180px;
+      --reader-size: 18px;
+      --reader-font: 'Inter', system-ui, sans-serif;
+    }
+
+    html.dark {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #1E293B;
+      --border: #1F2937;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary: #60A5FA;
+      --primary-hover: #93C5FD;
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --badge-bg: rgba(96, 165, 250, 0.14);
+      --badge-text: #93C5FD;
+      --shadow: 0 8px 28px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Padrões de fundo em grafia */
+    body.bg-limpo { background-image: none; }
+    body.bg-grafia {
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.16) 1px, transparent 0),
+        linear-gradient(120deg, rgba(30, 58, 138, 0.04) 0%, transparent 45%, rgba(180, 83, 9, 0.04) 100%);
+      background-size: 28px 28px, 100% 100%;
+    }
+    body.bg-reticula {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    body.bg-estudio {
+      background-image:
+        radial-gradient(ellipse at top left, rgba(30, 58, 138, 0.14), transparent 55%),
+        radial-gradient(ellipse at bottom right, rgba(180, 83, 9, 0.12), transparent 55%);
+      background-attachment: fixed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 16px;
+      transition: max-width 0.25s ease;
+    }
+    body.width-padrao { --max-w: 1180px; }
+    body.width-amplo { --max-w: 1480px; }
+    body.width-full { --max-w: 100%; }
+
+    /* Header Compacto */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      flex-wrap: nowrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.28);
+    }
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .brand-text h1 span { color: var(--primary); }
+    .brand-text p {
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .icon-btn.square { width: 32px; padding: 0; }
+    .icon-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    html.dark .icon-btn.active { color: #0B1120; }
+
+    /* Search & Width */
+    .search-row {
+      padding-bottom: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 140px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--primary); }
+    .category-select {
+      height: 34px;
+      padding: 0 28px 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      max-width: 170px;
+      transition: border-color 0.2s;
+    }
+    .category-select:focus { border-color: var(--primary); }
+    @media (max-width: 520px) {
+      .search-row { flex-wrap: wrap; }
+      .search-box { flex: 1 1 55%; }
+      .category-select { flex: 1 1 40%; max-width: none; }
+    }
+    .width-selector {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+    .width-selector button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .width-selector button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    @media (max-width: 520px) {
+      .icon-btn .btn-label { display: none; }
+      .width-selector button[data-w="amplo"] { display: none; }
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      white-space: nowrap;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab:hover { border-color: var(--primary); color: var(--text); }
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    html.dark .tab.active { color: #0B1120; }
+    .tab .count {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent);
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .tab.active .count {
+      background: rgba(255,255,255,0.25);
+      color: inherit;
+    }
+
+    /* Greeting Strip (2ª linha logo abaixo do título, dupla e cordial) */
+    .greeting-bar {
+      margin: 2px 0 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--surface)) 0%, color-mix(in srgb, var(--accent) 8%, var(--surface)) 100%);
+      border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+    .greeting-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .greeting-bar h2 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .greeting-bar h2 span { color: var(--accent); }
+    .greeting-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+        .edition-date-bar {
+      margin: 12px 0 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .edition-date-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .edition-date-full {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Editorial Dividers */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 30px 0 18px;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .divider-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .section-header h3 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.34rem;
+      font-weight: 700;
+    }
+    .section-header span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Featured Grid (03 Destaques) */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 960px) { .featured-grid { grid-template-columns: 1fr; } }
+
+    .card-featured {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card-featured:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .card-featured:hover .card-img-wrap img { transform: scale(1.04); }
+    .cat-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #FDE68A;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+    .meta-line {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .meta-line .src { color: var(--primary); font-weight: 700; }
+    /* Selo Tipográfico Marcante das Fontes */
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px 2px 4px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      line-height: 1.2;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--surface-2);
+      color: var(--text);
+      letter-spacing: 0.01em;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .source-mono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: var(--primary);
+    }
+    .source-badge.style-editorial {
+      font-family: 'Merriweather', Georgia, serif;
+      font-weight: 700;
+      background: rgba(30, 58, 138, 0.16);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #93C5FD;
+    }
+    .source-badge.style-editorial .source-mono { background: #1D4ED8; color: #fff; }
+    .source-badge.style-impacto {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(220, 38, 38, 0.16);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #FCA5A5;
+    }
+    .source-badge.style-impacto .source-mono { background: #DC2626; color: #fff; }
+    .source-badge.style-pop {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 800;
+      background: rgba(217, 119, 6, 0.18);
+      border-color: rgba(251, 191, 36, 0.48);
+      color: #FDE68A;
+    }
+    .source-badge.style-pop .source-mono { background: #D97706; color: #0B1120; }
+    .source-badge.style-financas {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: rgba(5, 150, 105, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6EE7B7;
+    }
+    .source-badge.style-financas .source-mono { background: #059669; color: #fff; }
+    .source-badge.style-tech {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      background: rgba(124, 58, 237, 0.18);
+      border-color: rgba(167, 139, 250, 0.48);
+      color: #DDD6FE;
+    }
+    .source-badge.style-tech .source-mono { background: #7C3AED; color: #fff; }
+    .source-badge.style-esporte {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-style: italic;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: rgba(22, 163, 74, 0.18);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86EFAC;
+    }
+    .source-badge.style-esporte .source-mono { background: #16A34A; color: #0B1120; }
+    .source-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+    }
+    .card-excerpt {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-ghost.saved { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Recent Grid (Últimos 3 dias - Cards Amplos) */
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 820px) { .recent-grid { grid-template-columns: 1fr; } }
+
+    .card-recent {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card-recent:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .card-recent .card-img-wrap { aspect-ratio: 16 / 9; }
+    .card-recent .card-title { font-size: 1.32rem; }
+
+    /* Older List (Mais antigas - Compactas com miniatura obrigatória) */
+    .older-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 820px) { .older-grid { grid-template-columns: 1fr; } }
+
+    .card-compact {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .card-compact:hover { border-color: var(--primary); }
+    .compact-thumb {
+      width: 96px;
+      height: 82px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface-2);
+    }
+    .compact-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .compact-info .card-title {
+      font-size: 1.08rem;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .compact-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Modals & Drawers */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.open { display: flex; }
+
+    .reader-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .reader-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .reader-content {
+      padding: 24px 28px 36px;
+    }
+    @media (max-width: 600px) { .reader-content { padding: 18px; } }
+
+    .summary-box {
+      background: var(--badge-bg);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 18px 0 22px;
+    }
+    .summary-box strong {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .reader-body {
+      font-family: var(--reader-font);
+      font-size: var(--reader-size);
+      line-height: 1.78;
+      color: var(--text);
+    }
+    .reader-body p { margin-bottom: 16px; }
+    .reader-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .reader-gallery img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* Settings Drawer (Compact Accordions) */
+    .settings-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .settings-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    details.acc {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.acc summary {
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.acc summary::-webkit-details-marker { display: none; }
+    .acc-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .input-sm {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .source-list {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .source-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    /* Toast Notification with Thumbnail */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100% - 40px);
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast img {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .toast-text h4 {
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .toast-text p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .toast-simple {
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    footer {
+      margin-top: 48px;
+      padding: 24px 0 36px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+
+    /* Print / Save PDF */
+    @media print {
+      header, .greeting-bar, main, footer, .toast-container, .reader-toolbar, .overlay {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      header, .greeting-bar, main, footer, .toast-container, .reader-toolbar, #settingsOverlay {
+        display: none !important;
+      }
+      #readerOverlay {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .reader-modal {
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+      }
+      .summary-box {
+        background: #f1f5f9 !important;
+        color: #000 !important;
+        border-left-color: #1e3a8a !important;
+      }
+    }
+
+    /* Celular: nada passa da largura da tela, toque confortável, sem zoom ao digitar */
+    html, body { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+    header { padding-top: env(safe-area-inset-top); }
+    .container { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+    footer.container { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+    body.travado { overflow: hidden; }
+    .card-title, .card-excerpt, .reader-content { overflow-wrap: anywhere; }
+    img { background: linear-gradient(135deg, #1E3A8A, #B45309); }
+    .aviso { margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; font-size: 0.84rem; background: var(--accent-soft); border: 1px solid var(--accent); }
+    .aviso:empty { display: none; }
+    .btn-origem { display: block; text-align: center; margin-top: 18px; padding: 13px; border-radius: 12px; background: var(--primary); color: #fff; font-weight: 700; text-decoration: none; }
+    html.dark .btn-origem { color: #0B1120; }
+    .passos { padding-left: 20px; display: grid; gap: 8px; font-size: 0.95rem; }
+    html:not(.dark) .source-badge { color: var(--text) !important; }
+    [hidden] { display: none !important; }
+    @media (max-width: 820px) {
+      .width-selector { display: none; }
+      .icon-btn { height: 40px; }
+      .icon-btn.square { width: 40px; }
+      .tab { padding: 9px 14px; font-size: 0.85rem; }
+      .btn-ghost { min-height: 40px; padding: 7px 12px; font-size: 0.84rem; }
+      .search-box input, .category-select, .input-sm { font-size: 16px; height: 42px; }
+      .overlay { padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); }
+      .reader-modal, .settings-modal { max-height: 100%; }
+      .greeting-bar h2, .greeting-sub { white-space: normal; }
+      .toast-container { bottom: calc(20px + env(safe-area-inset-bottom)); }
+    }
+    @media (max-width: 480px) { #fullscreenBtn, .brand-text p { display: none; } }
+    @media (max-width: 350px) { #themeBtn { display: none; } }
+    .reader-toolbar > div:first-child { flex: 1 1 auto; }
+  </style>
+</head>
+<body class="bg-grafia width-padrao">
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand" onclick="setCategory('Todas')">
+          <svg class="brand-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Fique Ligado">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E3A8A"/>
+                <stop offset="65%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#logoGrad)"/>
+            <!-- Balão de bastidores/fofoca -->
+            <path d="M12 16a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H22l-6 6v-6h2a6 6 0 0 1-6-6V16z" fill="rgba(255,255,255,0.18)"/>
+            <!-- Câmera de cinema -->
+            <rect x="14" y="25" width="24" height="17" rx="4" fill="#FFFFFF"/>
+            <path d="M38 29l9-6v21l-9-6v-9z" fill="#FDE68A"/>
+            <circle cx="26" cy="33.5" r="5" fill="#1E3A8A"/>
+            <circle cx="24.5" cy="32" r="1.5" fill="#93C5FD"/>
+            <!-- Microfone de estúdio -->
+            <rect x="44" y="10" width="8" height="13" rx="4" fill="#F59E0B"/>
+            <path d="M41.5 18a6.5 6.5 0 0 0 13 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            <line x1="48" y1="24.5" x2="48" y2="29" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            <!-- Brilho -->
+            <path d="M18 14l1.2 2.8L22 18l-2.8 1.2L18 22l-1.2-2.8L14 18l2.8-1.2L18 14z" fill="#FDE68A"/>
+          </svg>
+          <div class="brand-text">
+            <h1>Fique <span>Ligado</span></h1>
+            <p>Sua informação em tempo real</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn square" id="themeBtn" title="Alternar modo claro/escuro" onclick="toggleTheme()">🌙</button>
+          <button class="icon-btn square" id="fullscreenBtn" title="Tela cheia" onclick="toggleFullscreen()">⛶</button>
+          <button class="icon-btn square" id="instalarBtn" title="Instalar o aplicativo" aria-label="Instalar o aplicativo" onclick="abrirInstalar()">⬇</button>
+          <button class="icon-btn" aria-label="Configurar" onclick="openSettings()">⚙️ <span class="btn-label">Configurar</span></button>
+        </div>
+      </div>
+
+      <!-- Saudação Cordial (2ª linha logo abaixo do título) -->
+      <section class="greeting-bar" aria-label="Saudação">
+        <div class="greeting-text">
+          <h2 id="greetingTitle">Bom dia, <span>Visitante</span>! ✨</h2>
+          <p class="greeting-sub" id="greetingSub">Que bom ter você por aqui — veja o que importa hoje.</p>
+        </div>
+      </section>
+
+      <div class="search-row">
+        <div class="search-box">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Buscar título, editoria ou fonte..." oninput="renderFeed()" />
+        </div>
+        <select id="categorySelect" class="category-select" title="Filtrar por categoria" onchange="setCategory(this.value)">
+          <option value="Todas">Todas as categorias</option>
+          <option value="Minha região">Minha região</option>
+          <optgroup label="Mercados &amp; Negócios">
+            <option value="Finanças">Finanças</option>
+            <option value="Bolsa de Valores">Bolsa de Valores</option>
+            <option value="Mercado Financeiro">Mercado Financeiro</option>
+            <option value="Mineração">Mineração</option>
+            <option value="Economia">Economia</option>
+          </optgroup>
+          <optgroup label="Cultura &amp; Entretenimento">
+            <option value="Cinema">Cinema</option>
+            <option value="Fama">Fama</option>
+            <option value="Artista">Artista</option>
+            <option value="TV">TV</option>
+            <option value="Bastidores">Bastidores</option>
+          </optgroup>
+          <optgroup label="Outros">
+            <option value="Tecnologia">Tecnologia</option>
+            <option value="Esportes">Esportes</option>
+          </optgroup>
+          <option value="Salvos">★ Salvos</option>
+        </select>
+        <div class="width-selector" title="Largura do aplicativo">
+          <button data-w="padrao" class="active" onclick="setWidth('padrao')">Padrão</button>
+          <button data-w="amplo" onclick="setWidth('amplo')">Amplo</button>
+          <button data-w="full" onclick="setWidth('full')">Tela Inteira</button>
+        </div>
+      </div>
+
+      <nav class="tabs" id="categoryTabs"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="edition-date-bar" aria-label="Data da edição">
+      <span class="edition-date-label">Edição do dia</span>
+      <div class="edition-date-full" id="todayDateFull">📅 Carregando data...</div>
+    </section>
+
+    <div class="aviso" id="aviso" role="status"></div>
+
+    <div id="feedContainer"></div>
+  </main>
+
+  <footer class="container">
+    <strong>Fique Ligado</strong> • Sua informação em tempo real<br/>
+    © 2026 Fique Ligado. Todos os direitos reservados.
+  </footer>
+
+  <!-- Modal Leitor Completo -->
+  <div class="overlay" id="readerOverlay" onclick="if(event.target===this) closeReader()">
+    <div class="reader-modal">
+      <div class="reader-toolbar">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button class="btn-ghost" onclick="adjustFont(-1)">A-</button>
+          <button class="btn-ghost" onclick="adjustFont(1)">A+</button>
+          <button class="btn-ghost" id="fontFamilyBtn" onclick="toggleFontFamily()">Serif</button>
+          <button class="btn-ghost" style="margin-left:auto" onclick="closeReader()">✕ Fechar</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-ghost" id="readerSaveBtn">☆ Salvar</button>
+          <button class="btn-ghost" id="readerShareBtn">↗ Compartilhar</button>
+          <button class="btn-ghost" onclick="window.print()">📄 PDF</button>
+        </div>
+      </div>
+      <article class="reader-content" id="readerBody"></article>
+    </div>
+  </div>
+
+  <!-- Modal Configurações Compactas -->
+  <div class="overlay" id="settingsOverlay" onclick="if(event.target===this) closeSettings()">
+    <div class="settings-modal">
+      <div class="settings-head">
+        <h3>Configurações</h3>
+        <button class="btn-ghost" onclick="closeSettings()">✕ Fechar</button>
+      </div>
+
+      <details class="acc" open>
+        <summary>👤 Seu nome <span>▾</span></summary>
+        <div class="acc-body">
+          <div class="field-row">
+            <span id="profileStatus">Visitante</span>
+            <button class="btn-ghost" onclick="toggleLogin()" id="loginBtn">Sair</button>
+          </div>
+          <label style="color:var(--text-muted); font-size:0.78rem;">Nome exibido na saudação:</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="userNameInput" class="input-sm" placeholder="Seu nome" />
+            <button class="btn-ghost" onclick="saveUserName()">Salvar</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>📰 Fontes de Notícias <span>▾</span></summary>
+        <div class="acc-body">
+          <input type="text" id="sourceSearch" class="input-sm" placeholder="Filtrar fontes..." oninput="renderSources()" />
+          <div class="source-list" id="sourceList"></div>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>🎨 Aparência & Plano de Fundo <span>▾</span></summary>
+        <div class="acc-body">
+          <div class="field-row">
+            <span>Tema</span>
+            <button class="btn-ghost" onclick="toggleTheme()">Alternar Claro / Escuro</button>
+          </div>
+          <label style="color:var(--text-muted); font-size:0.78rem;">Grafia do plano de fundo:</label>
+          <select id="bgPatternSelect" class="input-sm" onchange="setBgPattern(this.value)">
+            <option value="grafia">Grafia Editorial</option>
+            <option value="reticula">Retícula Jornal</option>
+            <option value="estudio">Estúdio Sombreado</option>
+            <option value="limpo">Limpo</option>
+          </select>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Instalar -->
+  <div class="overlay" id="instalarOverlay" onclick="if(event.target===this) fecharInstalar()">
+    <div class="settings-modal">
+      <div class="settings-head">
+        <h3>Instalar no celular</h3>
+        <button class="btn-ghost" onclick="fecharInstalar()">✕ Fechar</button>
+      </div>
+      <div id="instalarCorpo"></div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const CATEGORIES = ['Todas', 'Minha região', 'Finanças', 'Cinema', 'Fama', 'Artista', 'TV', 'Salvos'];
+
+    let ARTICLES = [
+      // Destaques do Dia (3)
+      {
+        id: 1, featured: true, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Cinema', source: 'Exemplo',
+        title: 'Estreias da semana nos cinemas misturam ficção científica e grandes retornos do drama nacional',
+        summary: 'Produções aguardadas chegam às salas de todo o país com sessões em IMAX e forte aposta em trilhas orquestrais originais.',
+        image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=900&q=80'
+        ],
+        body: [
+          'A programação cinematográfica desta semana marca um dos momentos mais diversificados da temporada. Entre superproduções internacionais e novos projetos brasileiros, o público encontra opções que vão da ficção científica intimista ao drama histórico.',
+          'Segundo exibidores consultados pelo setor, a procura antecipada por sessões noturnas e formatos de tela ampla cresceu significativamente nos últimos dias, impulsionada pelo bom boca a boca das pré-estreias.',
+          'Especialistas destacam que a retomada de narrativas autorais, somada ao cuidado técnico em fotografia e som, tem feito a diferença para reconquistar a audiência presencial.'
+        ]
+      },
+      {
+        id: 2, featured: true, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Bastidores', source: 'Exemplo',
+        title: 'Bastidores da nova temporada de premiações revelam disputas acirradas nas categorias técnicas',
+        summary: 'Diretores de fotografia, figurinistas e compositores ganham protagonismo em festivais com produções de alto acabamento visual.',
+        image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=900&q=80'
+        ],
+        body: [
+          'Os corredores dos principais festivais já fervilham com apostas sobre quais produções devem liderar as indicações técnicas do próximo ciclo de premiações.',
+          'Produtores ressaltam que o uso combinado de cenários práticos com iluminação artesanal voltou a ganhar espaço frente aos efeitos totalmente digitais, trazendo uma estética mais tátil às telas.'
+        ]
+      },
+      {
+        id: 3, featured: true, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Tecnologia', source: 'Exemplo',
+        title: 'Novas gerações de smartphones apostam em telas de alto contraste e baterias com maior autonomia',
+        summary: 'Fabricantes priorizam eficiência energética e recursos de câmera computacional voltados para gravação em baixa luminosidade.',
+        image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1000&q=80',
+        gallery: [
+          'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80'
+        ],
+        body: [
+          'A disputa no mercado de dispositivos móveis entrou em uma fase mais madura, com foco em usabilidade real no dia a dia em vez de apenas números brutos de processamento.',
+          'Sensores fotográficos maiores e gerenciamento térmico aprimorado permitem gravações mais estáveis e leitura confortável mesmo sob luz solar intensa.'
+        ]
+      },
+      // Últimos 3 dias (cards amplos)
+      {
+        id: 4, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Economia', source: 'Exemplo',
+        title: 'Pequenas e médias empresas ampliam presença digital com foco em atendimento direto ao cliente',
+        summary: 'Ferramentas simples de gestão e canais móveis ajudam negócios locais a ganhar escala sem elevar custos fixos.',
+        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'O avanço de soluções digitais acessíveis tem permitido que pequenas e médias empresas estruturem seus canais de venda e relacionamento de maneira muito mais profissional.',
+          'Levantamentos recentes mostram que a integração entre catálogo online, atendimento rápido e controle financeiro simples é o principal fator de crescimento sustentável.'
+        ]
+      },
+      {
+        id: 5, featured: false, daysAgo: 2, dateLabel: 'Texto de exemplo', category: 'Bastidores', source: 'Exemplo',
+        title: 'Estúdios abrem agenda de gravações e confirmam novidades para o entretenimento no primeiro semestre',
+        summary: 'Novos formatos de entrevistas, podcasts em vídeo e séries documentais ampliam o calendário de lançamentos.',
+        image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'Os estúdios de áudio e vídeo já estão com a agenda aquecida para os próximos meses. A aposta clara é na convergência entre televisão tradicional e distribuição digital.',
+          'Apresentadores e produtores apostam em cenários intimistas, conversas mais diretas e participação em tempo real do público.'
+        ]
+      },
+      {
+        id: 6, featured: false, daysAgo: 2, dateLabel: 'Texto de exemplo', category: 'Esportes', source: 'Exemplo',
+        title: 'Pré-temporada acelera preparação física e equipes testam novas formações táticas',
+        summary: 'Comissões técnicas priorizam controle de carga e integração rápida dos jovens atletas promovidos da base.',
+        image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'Os primeiros treinos da temporada têm sido marcados por avaliações intensas e foco em prevenção de lesões.',
+          'Com o calendário apertado, a rotação do elenco será fundamental para manter o nível competitivo ao longo do ano.'
+        ]
+      },
+      {
+        id: 7, featured: false, daysAgo: 3, dateLabel: 'Texto de exemplo', category: 'TV', source: 'Exemplo',
+        title: 'Documentários sobre bastidores da música brasileira conquistam espaço no topo das plataformas',
+        summary: 'Resgate de arquivos raros e depoimentos inéditos atraem tanto fãs antigos quanto uma nova geração de espectadores.',
+        image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'A produção documental voltada à memória cultural vive um momento de grande valorização, combinando edição ágil com pesquisa histórica rigorosa.'
+        ]
+      },
+      {
+        id: 12, featured: false, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Fama', source: 'Exemplo',
+        title: 'Casal de celebridades surpreende fãs em pré-estreia e movimenta as redes sociais',
+        summary: 'Aparição conjunta após meses fora dos holofotes vira o assunto mais comentado da manhã.',
+        image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'A chegada do casal ao tapete vermelho pegou fotógrafos e fãs de surpresa na noite de ontem, rendendo cliques que rapidamente viralizaram.',
+          'Em breve conversa com a imprensa, ambos agradeceram o carinho do público e confirmaram novos projetos para o próximo semestre.'
+        ]
+      },
+      {
+        id: 13, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Artista', source: 'Exemplo',
+        title: 'Protagonista de série de sucesso revela preparação intensa para novo papel nos cinemas',
+        summary: 'Atriz passou por três meses de laboratório e aulas de voz antes do início das filmagens.',
+        image: 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'Conhecida por papéis dramáticos na TV, a artista contou em entrevista que o novo longa exigiu uma imersão completa em um universo totalmente diferente.',
+          'A direção destacou a entrega da intérprete já nas primeiras semanas de ensaio em estúdio.'
+        ]
+      },
+      {
+        id: 14, featured: false, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Finanças', source: 'Exemplo',
+        title: 'Educação financeira ganha força com foco em reserva de emergência e controle de despesas fixas',
+        summary: 'Especialistas apontam que separar metas de curto prazo e revisar assinaturas mensais são os passos mais eficazes.',
+        image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'O interesse por planejamento financeiro pessoal segue em alta, impulsionado pela busca por mais previsibilidade no orçamento familiar.',
+          'A recomendação central dos analistas continua sendo estruturar uma reserva de liquidez antes de avançar para ativos de maior volatilidade.'
+        ]
+      },
+      {
+        id: 15, featured: false, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Mineração', source: 'Exemplo',
+        title: 'Setor de mineração acelera automação de frotas e manutenção preditiva em operações de grande porte',
+        summary: 'Investimentos em telemetria e gestão de ativos reduzem paradas não planejadas e elevam a segurança operacional.',
+        image: 'https://images.unsplash.com/photo-1578319439584-104c94d37305?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'Mineradoras têm ampliado o uso de sensores embarcados e rotinas padronizadas de inspeção para aumentar a disponibilidade mecânica de equipamentos pesados.',
+          'Além do ganho de produtividade, a previsibilidade na manutenção contribui diretamente para reduzir custos operacionais e riscos em campo.'
+        ]
+      },
+      {
+        id: 16, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Bolsa de Valores', source: 'Exemplo',
+        title: 'Ações ligadas a commodities e infraestrutura lideram volume de negociações no pregão',
+        summary: 'Investidores acompanham dados externos e expectativas de demanda global por minério e energia.',
+        image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'O pregão registrou maior apetite por papéis de empresas exportadoras e companhias com geração de caixa consistente.',
+          'Analistas reforçam a importância de diversificação setorial e visão de longo prazo diante das oscilações diárias.'
+        ]
+      },
+      {
+        id: 17, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Mercado Financeiro', source: 'Exemplo',
+        title: 'Mercado financeiro reavalia projeções de juros e câmbio para o próximo trimestre',
+        summary: 'Relatórios de bancos e corretoras apontam maior cautela com indicadores de inflação e atividade industrial.',
+        image: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1000&q=80',
+        gallery: [],
+        body: [
+          'A leitura dos próximos indicadores econômicos deve nortear a precificação de renda fixa e câmbio nas próximas semanas.',
+          'Gestores destacam que a alocação equilibrada segue como estratégia central para atravessar períodos de maior incerteza.'
+        ]
+      },
+      // Mais antigas (Arquivo - sempre com miniatura)
+      {
+        id: 8, featured: false, daysAgo: 5, dateLabel: 'Texto de exemplo', category: 'Bastidores', source: 'Exemplo',
+        title: 'Temporada de eventos literários e feiras de livros registra recorde de público em diversas capitais',
+        summary: 'Encontros com autores, oficinas e lançamentos independentes movimentam o mercado editorial.',
+        image: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80',
+        gallery: [],
+        body: [
+          'Feiras e festivais literários confirmaram a força do contato presencial entre leitores, autores e editoras independentes em todo o país.'
+        ]
+      },
+      {
+        id: 9, featured: false, daysAgo: 6, dateLabel: 'Texto de exemplo', category: 'Economia', source: 'Exemplo',
+        title: 'Setor de serviços mantém trajetória de expansão apoiado pela modernização logística',
+        summary: 'Investimentos em automação e atendimento ágil ajudam a sustentar o desempenho do segmento.',
+        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80',
+        gallery: [],
+        body: [
+          'A digitalização de processos internos e a melhoria nos prazos de entrega têm sido determinantes para a competitividade do setor de serviços.'
+        ]
+      },
+      {
+        id: 10, featured: false, daysAgo: 8, dateLabel: 'Texto de exemplo', category: 'Tecnologia', source: 'Exemplo',
+        title: 'Ferramentas de produtividade móvel ganham destaque no trabalho em campo e gestão remota',
+        summary: 'Aplicativos leves e sincronização em nuvem reduzem retrabalho e agilizam tomadas de decisão.',
+        image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80',
+        gallery: [],
+        body: [
+          'Equipes operacionais e gestores buscam cada vez mais soluções simples, rápidas e confiáveis para acompanhar indicadores direto do celular.'
+        ]
+      },
+      {
+        id: 11, featured: false, daysAgo: 10, dateLabel: 'Texto de exemplo', category: 'TV', source: 'Exemplo',
+        title: 'Fotografia em locações reais volta a ser prioridade nas grandes séries dramáticas',
+        summary: 'Diretores destacam o ganho de autenticidade ao filmar fora de estúdios fechados.',
+        image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80',
+        gallery: [],
+        body: [
+          'O retorno às locações externas traz luz natural e texturas reais que elevam a imersão do espectador.'
+        ]
+      }
+    ];
+
+    const defaultState = {
+      userName: '',
+      loggedIn: true,
+      theme: 'dark',
+      bgPattern: 'grafia',
+      width: 'padrao',
+      activeCategory: 'Todas',
+      savedIds: [],
+      fontesOcultas: [],
+      salvas: {},
+      readerSize: 18,
+      readerSerif: false
+    };
+
+    let guardado = {};
+    try { guardado = JSON.parse(localStorage.getItem('fiqueLigadoState') || '{}') || {}; } catch (e) {}
+    let state = Object.assign({}, defaultState, guardado);
+    let currentArticleId = null;
+
+    function persist() {
+      try { localStorage.setItem('fiqueLigadoState', JSON.stringify(state)); } catch (e) {}
+    }
+
+    function init() {
+      applyTheme();
+      applyBgPattern();
+      applyWidth();
+      updateGreetingAndDate();
+      renderTabs();
+      renderSources();
+      renderFeed();
+      document.getElementById('bgPatternSelect').value = state.bgPattern;
+      document.getElementById('userNameInput').value = state.userName;
+      updateProfileUI();
+    }
+
+    function updateGreetingAndDate() {
+      const name = state.loggedIn && state.userName ? state.userName : 'Visitante';
+      const hour = new Date().getHours();
+      let salutation = 'Bom dia';
+      let subMsg = 'Que bom ter você por aqui — veja o que importa hoje.';
+      if (hour >= 12 && hour < 18) {
+        salutation = 'Boa tarde';
+        subMsg = 'Ótimo ver você de volta! Veja o que movimentou o dia.';
+      } else if (hour >= 18 || hour < 5) {
+        salutation = 'Boa noite';
+        subMsg = 'Hora de ficar por dentro com calma do que foi destaque.';
+      }
+      document.getElementById('greetingTitle').innerHTML = `${salutation}, <span>${escapeHtml(name)}</span>! ✨`;
+      const subEl = document.getElementById('greetingSub');
+      if (subEl) subEl.textContent = subMsg;
+      const now = new Date();
+      const formatted = now.toLocaleDateString('pt-BR', {
+        weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+      });
+      const elFull = document.getElementById('todayDateFull');
+      if (elFull) {
+        elFull.textContent = '📅 ' + formatted.charAt(0).toUpperCase() + formatted.slice(1);
+      }
+    }
+
+    const SOURCE_STYLES = {
+      'Omelete': { mono: 'OM', cls: 'style-pop' },
+      'Variety Brasil': { mono: 'VR', cls: 'style-editorial' },
+      'Gshow': { mono: 'GS', cls: 'style-pop' },
+      'CNN Brasil': { mono: 'CNN', cls: 'style-impacto' },
+      'InfoMoney': { mono: 'IM', cls: 'style-financas' },
+      'BBC News Brasil': { mono: 'BBC', cls: 'style-impacto' },
+      'TechCrunch Brasil': { mono: 'TC', cls: 'style-tech' },
+      'Folha de S.Paulo': { mono: 'FSP', cls: 'style-editorial' },
+      'GE Esportes': { mono: 'GE', cls: 'style-esporte' },
+      'Estadão': { mono: 'EST', cls: 'style-editorial' }
+    };
+    const FALLBACK_CLASSES = ['style-editorial', 'style-impacto', 'style-pop', 'style-financas', 'style-tech', 'style-esporte'];
+
+    function renderSourceBadge(sourceName) {
+      const clean = String(sourceName || 'Fonte');
+      let cfg = SOURCE_STYLES[clean];
+      if (!cfg) {
+        const words = clean.split(/\s+/).filter(Boolean);
+        const mono = words.length > 1
+          ? (words[0][0] + words[1][0]).toUpperCase()
+          : clean.slice(0, 3).toUpperCase();
+        let hash = 0;
+        for (let i = 0; i < clean.length; i++) hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+        cfg = { mono, cls: FALLBACK_CLASSES[hash % FALLBACK_CLASSES.length] };
+      }
+      return `<span class="source-badge ${cfg.cls}"><span class="source-mono">${escapeHtml(cfg.mono)}</span><span>${escapeHtml(clean)}</span></span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      persist();
+    }
+
+    function applyBgPattern() {
+      document.body.classList.remove('bg-limpo', 'bg-grafia', 'bg-reticula', 'bg-estudio');
+      document.body.classList.add('bg-' + state.bgPattern);
+    }
+    function setBgPattern(val) {
+      state.bgPattern = val;
+      applyBgPattern();
+      persist();
+    }
+
+    function applyWidth() {
+      document.body.classList.remove('width-padrao', 'width-amplo', 'width-full');
+      document.body.classList.add('width-' + state.width);
+      document.querySelectorAll('.width-selector button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.w === state.width);
+      });
+    }
+    function setWidth(w) {
+      state.width = w;
+      applyWidth();
+      persist();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat ? 'active' : '';
+        const extra = cat === 'Salvos' ? `<span class="count">${state.savedIds.length}</span>` : '';
+        return `<button class="tab ${active}" onclick="setCategory('${cat}')">${cat}${extra}</button>`;
+      }).join('');
+      const sel = document.getElementById('categorySelect');
+      if (sel && sel.value !== state.activeCategory) sel.value = state.activeCategory;
+    }
+
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      renderTabs();
+      renderFeed();
+      persist();
+    }
+
+    function getFilteredArticles() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const base = state.activeCategory === 'Salvos' ? Object.values(state.salvas) : ARTICLES;
+      return base.filter(a => {
+        if (state.fontesOcultas.includes(a.source) && state.activeCategory !== 'Salvos') return false;
+        if (state.activeCategory === 'Salvos') {
+          if (!state.savedIds.includes(a.id)) return false;
+        } else if (state.activeCategory !== 'Todas' && a.category !== state.activeCategory) {
+          return false;
+        }
+        if (q) {
+          const hay = (a.title + ' ' + a.summary + ' ' + a.source + ' ' + a.category).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderFeaturedCard(a) {
+      const saved = state.savedIds.includes(a.id);
+      return `
+        <article class="card-featured" onclick="openReader(${a.id})">
+          <div class="card-img-wrap">
+            <img src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" loading="lazy" />
+            <span class="cat-badge">${escapeHtml(a.category)}</span>
+          </div>
+          <div class="card-body">
+            <div class="meta-line">
+              ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.dateLabel)}</span>
+            </div>
+            <h4 class="card-title">${escapeHtml(a.title)}</h4>
+            <p class="card-excerpt">${escapeHtml(a.summary)}</p>
+            <div class="card-actions" onclick="event.stopPropagation()">
+              <button class="btn-ghost ${saved ? 'saved' : ''}" onclick="toggleSave(${a.id})">${saved ? '★ Salvo' : '☆ Salvar'}</button>
+              <button class="btn-ghost" onclick="shareArticle(${a.id})">↗ Compartilhar</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderRecentCard(a) {
+      const saved = state.savedIds.includes(a.id);
+      return `
+        <article class="card-recent" onclick="openReader(${a.id})">
+          <div class="card-img-wrap">
+            <img src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" loading="lazy" />
+            <span class="cat-badge">${escapeHtml(a.category)}</span>
+          </div>
+          <div class="card-body">
+            <div class="meta-line">
+              ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.dateLabel)}</span>
+            </div>
+            <h4 class="card-title">${escapeHtml(a.title)}</h4>
+            <p class="card-excerpt">${escapeHtml(a.summary)}</p>
+            <div class="card-actions" onclick="event.stopPropagation()">
+              <button class="btn-ghost ${saved ? 'saved' : ''}" onclick="toggleSave(${a.id})">${saved ? '★ Salvo' : '☆ Salvar'}</button>
+              <button class="btn-ghost" onclick="shareArticle(${a.id})">↗ Compartilhar</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderCompactCard(a) {
+      const saved = state.savedIds.includes(a.id);
+      return `
+        <article class="card-compact" onclick="openReader(${a.id})">
+          <img class="compact-thumb" src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" loading="lazy" />
+          <div class="compact-info">
+            <div class="meta-line">
+              ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.dateLabel)}</span>
+            </div>
+            <h4 class="card-title">${escapeHtml(a.title)}</h4>
+            <div class="compact-actions" onclick="event.stopPropagation()">
+              <button class="btn-ghost ${saved ? 'saved' : ''}" onclick="toggleSave(${a.id})">${saved ? '★' : '☆'}</button>
+              <button class="btn-ghost" onclick="shareArticle(${a.id})">↗</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderFeed() {
+      const list = getFilteredArticles();
+      const root = document.getElementById('feedContainer');
+
+      if (!list.length) {
+        root.innerHTML = `<div class="empty-state">Nenhuma matéria encontrada para este filtro ou busca.</div>`;
+        return;
+      }
+
+      const showFeatured = state.activeCategory === 'Todas' && !document.getElementById('searchInput').value.trim();
+      const featured = showFeatured ? list.filter(a => a.featured).slice(0, 3) : [];
+      const featuredIds = new Set(featured.map(a => a.id));
+
+      const rest = list.filter(a => !featuredIds.has(a.id));
+      const recent3Days = rest.filter(a => a.daysAgo <= 3);
+      const older = rest.filter(a => a.daysAgo > 3);
+
+      let html = '';
+
+      if (featured.length) {
+        html += `
+          <div class="section-header">
+            <h3>Destaques do Dia</h3>
+            <span>${featured.length} principais</span>
+          </div>
+          <div class="featured-grid">${featured.map(renderFeaturedCard).join('')}</div>`;
+      }
+
+      if (recent3Days.length) {
+        html += `
+          <div class="section-divider"><span class="divider-pill"><span class="dot"></span> Últimos 3 dias</span></div>
+          <div class="section-header">
+            <h3>Notícias Recentes</h3>
+            <span>${recent3Days.length} matérias</span>
+          </div>
+          <div class="recent-grid">${recent3Days.map(renderRecentCard).join('')}</div>`;
+      }
+
+      if (older.length) {
+        html += `
+          <div class="section-divider"><span class="divider-pill"><span class="dot" style="background:var(--primary)"></span> Mais antigas</span></div>
+          <div class="section-header">
+            <h3>Arquivo Compacto</h3>
+            <span>${older.length} matérias</span>
+          </div>
+          <div class="older-grid">${older.map(renderCompactCard).join('')}</div>`;
+      }
+
+      root.innerHTML = html;
+    }
+
+    function achar(id) { return ARTICLES.find(x => x.id === id) || state.salvas[id]; }
+
+    function toggleSave(id) {
+      if (state.savedIds.includes(id)) {
+        state.savedIds = state.savedIds.filter(x => x !== id);
+        delete state.salvas[id];
+        showSimpleToast('Removida dos salvos.');
+      } else {
+        const materia = achar(id);
+        if (!materia) return;
+        state.savedIds.push(id);
+        state.salvas[id] = materia;
+        showSimpleToast('Matéria salva em seus favoritos!');
+      }
+      persist();
+      renderTabs();
+      renderFeed();
+      if (currentArticleId === id) updateReaderSaveBtn(id);
+    }
+
+    function updateReaderSaveBtn(id) {
+      const btn = document.getElementById('readerSaveBtn');
+      const saved = state.savedIds.includes(id);
+      btn.textContent = saved ? '★ Salvo' : '☆ Salvar';
+      btn.classList.toggle('saved', saved);
+    }
+
+    function openReader(id) {
+      const a = achar(id);
+      if (!a) return;
+      currentArticleId = id;
+      updateReaderSaveBtn(id);
+      document.getElementById('readerSaveBtn').onclick = () => toggleSave(id);
+      document.getElementById('readerShareBtn').onclick = () => shareArticle(id);
+
+      document.documentElement.style.setProperty('--reader-size', state.readerSize + 'px');
+      document.documentElement.style.setProperty('--reader-font', state.readerSerif ? "'Merriweather', Georgia, serif" : "'Inter', system-ui, sans-serif");
+      document.getElementById('fontFamilyBtn').textContent = state.readerSerif ? 'Sans' : 'Serif';
+
+      const galleryHtml = a.gallery && a.gallery.length
+        ? `<div class="reader-gallery">${a.gallery.map(src => `<img src="${escapeHtml(src)}" alt="Imagem da matéria" />`).join('')}</div>`
+        : '';
+
+      document.getElementById('readerBody').innerHTML = `
+        <div class="meta-line" style="margin-bottom:10px;">
+          ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.category)} • ${escapeHtml(a.dateLabel)}</span>
+        </div>
+        <h2 style="font-family:'Merriweather',Georgia,serif;font-size:1.65rem;line-height:1.28;margin-bottom:16px;">${escapeHtml(a.title)}</h2>
+        <img src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
+        <div class="summary-box">
+          <strong>Resumo Rápido</strong>
+          ${escapeHtml(a.summary)}
+        </div>
+        <div class="reader-body">
+          ${a.body.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+        </div>
+        ${galleryHtml}
+        ${a.link ? `<a class="btn-origem" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">Ler a matéria completa em ${escapeHtml(a.source)}</a>` : ''}
+      `;
+      document.querySelector('.reader-modal').scrollTop = 0;
+      abrir('readerOverlay');
+    }
+
+    function closeReader() {
+      fechar('readerOverlay');
+      currentArticleId = null;
+    }
+
+    function adjustFont(delta) {
+      state.readerSize = Math.max(14, Math.min(26, state.readerSize + delta));
+      document.documentElement.style.setProperty('--reader-size', state.readerSize + 'px');
+      persist();
+    }
+
+    function toggleFontFamily() {
+      state.readerSerif = !state.readerSerif;
+      document.documentElement.style.setProperty('--reader-font', state.readerSerif ? "'Merriweather', Georgia, serif" : "'Inter', system-ui, sans-serif");
+      document.getElementById('fontFamilyBtn').textContent = state.readerSerif ? 'Sans' : 'Serif';
+      persist();
+    }
+
+    function shareArticle(id) {
+      const a = achar(id);
+      if (!a) return;
+      const text = `${a.title}\n\n${a.summary}\n— Via Fique Ligado (${a.source})${a.link ? '\n' + a.link : ''}`;
+      if (navigator.share) {
+        navigator.share({ title: a.title, text }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(text).then(() => {
+          showSimpleToast('Resumo copiado para compartilhar!');
+        }).catch(() => {
+          showSimpleToast('Compartilhamento indisponível neste navegador.');
+        });
+      }
+    }
+
+    // Settings
+    function openSettings() { abrir('settingsOverlay'); }
+    function closeSettings() { fechar('settingsOverlay'); }
+
+    function saveUserName() {
+      const val = document.getElementById('userNameInput').value.trim();
+      if (val) {
+        state.userName = val;
+        state.loggedIn = true;
+        persist();
+        updateGreetingAndDate();
+        updateProfileUI();
+        showSimpleToast('Nome atualizado!');
+      }
+    }
+
+    function toggleLogin() {
+      state.loggedIn = !state.loggedIn;
+      persist();
+      updateGreetingAndDate();
+      updateProfileUI();
+    }
+
+    function updateProfileUI() {
+      document.getElementById('profileStatus').textContent = state.loggedIn
+        && state.userName ? `Saudação para ${state.userName}`
+        : 'Sem nome na saudação';
+      const lb = document.getElementById('loginBtn');
+      lb.hidden = !state.userName;
+      lb.textContent = state.loggedIn ? 'Não mostrar' : 'Mostrar nome';
+    }
+
+    function renderSources() {
+      const q = (document.getElementById('sourceSearch').value || '').trim().toLowerCase();
+      const fontes = [...new Set(ARTICLES.map(a => a.source))].sort();
+      const caixa = document.getElementById('sourceList');
+      caixa.innerHTML = '';
+      fontes.filter(s => s.toLowerCase().includes(q)).forEach(s => {
+        const l = document.createElement('label'), n = document.createElement('span'), c = document.createElement('input');
+        l.className = 'source-item';
+        n.textContent = s;
+        c.type = 'checkbox';
+        c.checked = !state.fontesOcultas.includes(s);
+        c.onchange = () => {
+          state.fontesOcultas = c.checked ? state.fontesOcultas.filter(x => x !== s) : [...state.fontesOcultas, s];
+          persist();
+          renderFeed();
+        };
+        l.append(n, c);
+        caixa.append(l);
+      });
+    }
+
+    function showSimpleToast(msg) {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-simple';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    // ---------- Janelas: o "voltar" do celular fecha a janela ----------
+    function abrir(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.classList.add('travado');
+      history.pushState({ janela: id }, '');
+    }
+    function fechar(id) {
+      if (!document.getElementById(id).classList.contains('open')) return;
+      if (history.state && history.state.janela) history.back(); else fecharTudo();
+    }
+    function fecharTudo() {
+      document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+      document.body.classList.remove('travado');
+      currentArticleId = null;
+    }
+    window.addEventListener('popstate', fecharTudo);
+    document.addEventListener('keydown', e => {
+      const o = e.key === 'Escape' && document.querySelector('.overlay.open');
+      if (o) fechar(o.id);
+    });
+
+    // ---------- Notícias: noticias.json, ao lado desta página ----------
+    const EXEMPLOS = ARTICLES;
+    let ultimaBusca = 0;
+
+    function quando(ms) {
+      const d = new Date(ms), hoje = new Date();
+      const dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+      const n = Math.max(0, Math.round((dia(hoje) - dia(d)) / 864e5));
+      const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      return { daysAgo: n, dateLabel: (n === 0 ? 'Hoje' : n === 1 ? 'Ontem' : `Há ${n} dias`) + ' • ' + hora };
+    }
+
+    function preparar(lista) {
+      const seguro = u => /^https:\/\//.test(u || '') ? u : '';
+      return (Array.isArray(lista) ? lista : [])
+        .filter(x => x && Number.isSafeInteger(x.id) && x.titulo && x.fonte && seguro(x.link) && x.data > 0)
+        .sort((a, b) => b.data - a.data)
+        .map(x => Object.assign({
+          id: x.id, featured: !!x.destaque, category: String(x.categoria || 'Outros'), source: String(x.fonte),
+          title: String(x.titulo), summary: String(x.resumo || ''), image: seguro(x.imagem) || 'icon-512.png',
+          gallery: [], body: [], link: x.link
+        }, quando(x.data)));
+    }
+
+    async function carregarNoticias() {
+      ultimaBusca = Date.now();
+      const aviso = document.getElementById('aviso');
+      try {
+        const r = await fetch('noticias.json', { cache: 'no-cache' });
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json(), l = preparar(d.itens);
+        ARTICLES = l.length ? l : EXEMPLOS;
+        if (l.length && !l.some(a => a.featured)) l.slice(0, 3).forEach(a => { a.featured = true; });
+        aviso.textContent = !l.length ? 'As matérias abaixo são textos de exemplo. As notícias de verdade ainda não foram ligadas.'
+          : navigator.onLine === false ? 'Sem internet: mostrando as últimas notícias guardadas.' : '';
+      } catch (e) {
+        aviso.textContent = ARTICLES === EXEMPLOS
+          ? 'Sem conexão com as notícias. As matérias abaixo são textos de exemplo.'
+          : 'Sem conexão: mostrando as últimas notícias carregadas.';
+      }
+      renderSources();
+      renderFeed();
+    }
+
+    // ---------- Instalar ----------
+    const IPHONE = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const INSTALADO = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || document.referrer.startsWith('android-app://');
+    function abrirInstalar() {
+      document.getElementById('instalarCorpo').innerHTML = IPHONE
+        ? '<ol class="passos"><li>Abra esta página no <strong>Safari</strong>.</li><li>Toque em <strong>Compartilhar</strong> (quadrado com seta para cima).</li><li>Escolha <strong>Adicionar à Tela de Início</strong> e toque em <strong>Adicionar</strong>.</li></ol>'
+        : '<a class="btn-origem" style="margin:0 0 14px" href="FiqueLigado.apk" download>Baixar para Android (APK)</a><ol class="passos"><li>Abra o arquivo baixado.</li><li>Se o Android pedir, permita instalar por este navegador.</li><li>Toque em <strong>Instalar</strong>.</li></ol><p style="margin-top:14px;font-size:.85rem;color:var(--text-muted)">No iPhone: abra este endereço no Safari e use Compartilhar › Adicionar à Tela de Início.</p>';
+      abrir('instalarOverlay');
+    }
+    function fecharInstalar() { fechar('instalarOverlay'); }
+    document.getElementById('instalarBtn').hidden = INSTALADO;
+    document.getElementById('fullscreenBtn').hidden = INSTALADO || !document.documentElement.requestFullscreen;
+
+    init();
+    carregarNoticias();
+    // Ao voltar para o app depois de um tempo, busca de novo
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      updateGreetingAndDate();
+      if (Date.now() - ultimaBusca > 10 * 60000) carregarNoticias();
+    });
+    window.addEventListener('online', carregarNoticias);
+    if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+</body>
+</html>
