@@ -1654,7 +1654,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       });
       c.eq = 0; c.lib = 0;
       Object.keys(et).forEach(function(k) {
-        var g = et[k], L = letra(g.l), E = c.E[g.t] = c.E[g.t] || { t: g.t, tur: 0, lib: 0, pend: 0, volta: 0, rt: 0, par: 0, prev: 0, mot: {} };
+        var g = et[k], L = letra(g.l), E = c.E[g.t] = c.E[g.t] || { t: g.t, tur: 0, lib: 0, pend: 0, volta: 0, rt: 0 };
         if (g.pend) { L.pend++; E.pend++; }
         if (g.ex) { L.eq++; E.tur++; c.eq++; if (g.ok) { L.lib++; E.lib++; c.lib++; } }
       });
@@ -1687,28 +1687,7 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
           (c.ret[t] = c.ret[t] || []).push([a, b]);
         });
       });
-      // Paradas: vezes em que o equipamento entrou para corretiva. Serviço que segue no turno seguinte sem liberar conta uma vez
-      var pr = {};
-      atv.filter(function(a) { return a.ex && a.t !== 'SOF' && a.sv !== SERVICOS[1][0]; }).forEach(function(a) {
-        var g = pr[a.t] = pr[a.t] || {}, k = a.d + a.n;
-        g = g[k] = g[k] || { d: a.d, n: a.n, l: a.l, r: a.r, lib: 1, cor: 0, prev: 0, sv: {} };
-        if (corretiva(a.sv)) { g.cor = 1; g.sv[a.sv] = 1; if (!a.lib) g.lib = 0; } else g.prev = 1;
-      });
-      c.par = 0;
-      Object.keys(pr).forEach(function(t) {
-        var ant = null;
-        Object.keys(pr[t]).sort().forEach(function(k) {
-          var g = pr[t][k], conta = noPer(g.d) && meu(g) && c.E[t];
-          if (conta && g.prev) c.E[t].prev++;
-          if (!g.cor) return;
-          if (conta) Object.keys(g.sv).forEach(function(s) { c.E[t].mot[s] = (c.E[t].mot[s] || 0) + 1; });
-          if (conta && !(ant && !ant.lib && difDias(g.d, ant.d) <= 3)) { c.E[t].par++; c.par++; }
-          ant = g;
-        });
-      });
-      function motivo(t) { var m = c.E[t].mot; return Object.keys(m).sort(function(a, b) { return (a === 'Outros') - (b === 'Outros') || m[b] - m[a]; }).slice(0, 2).map(function(s) { return s + ' (' + m[s] + ')'; }).join(', '); }
       c.pneuRt = 0; Object.keys(c.ret2).forEach(function(t) { c.ret2[t].forEach(function(x) { if (x[2] === 'Pneu e rodízio') c.pneuRt++; }); });
-      c.pk = Object.keys(c.E).filter(function(t) { return c.E[t].par; }).map(function(t) { return { n: t, v: c.E[t].par, m: motivo(t) }; }).sort(function(a, b) { return b.v - a.v || c.E[b.n].tur - c.E[a.n].tur || (a.n < b.n ? -1 : 1); });
       c.tk = Object.keys(c.ret2).map(function(t) { return { n: t, v: c.ret2[t].length, acao: 'painelRetrab' }; }).sort(function(a, b) { return b.v - a.v || (a.n < b.n ? -1 : 1); });
       c.rk = Object.keys(c.ret).map(function(t) { return { n: t, v: c.ret[t].length, acao: 'painelRetorno' }; })
         .sort(function(a, b) { return b.v - a.v || (a.n < b.n ? -1 : 1); });
@@ -1777,9 +1756,8 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
             function cel(a, b) { return b ? '<td class="num">' + pct(a, b) + '<small>' + a + ' de ' + b + '</small></td>' : '<td class="num nada">sem dados</td>'; }
             return '<tr><td>' + l + '</td>' + cel(x.env, x.esp) + cel(x.lib, x.eq) + cel(x.volta, x.sol) + cel(x.rt, x.sol) + '</tr>';
           }).join('') + '</table>');
-        h += caixa('c4', 'Equipamentos que mais param', 'Vezes em que entraram para corretiva. Serviço que segue no turno seguinte conta uma vez.', c.pk.length ? barras(c.pk.slice(0, 6)) : 'Nenhuma parada neste filtro.');
-        h += caixa('c4', 'Mais retornaram', 'Nova corretiva em até 7 dias, por qualquer defeito. Toque para ver os serviços.', c.rk.length ? barras(c.rk.slice(0, 6)) : 'Nenhum retorno neste filtro.');
-        h += caixa('c4', 'Mais retrabalho', 'Voltaram em até 7 dias com o mesmo tipo de serviço. Toque para ver.', c.tk.length ? barras(c.tk.slice(0, 6)) : 'Nenhum retrabalho neste filtro.');
+        h += caixa('c6', 'Equipamentos que mais retornaram', 'Nova corretiva em até 7 dias, por qualquer defeito. Toque para ver os serviços.', c.rk.length ? barras(c.rk.slice(0, 6)) : 'Nenhum retorno neste filtro.');
+        h += caixa('c6', 'Equipamentos com mais retrabalho', 'Voltaram em até 7 dias com o mesmo tipo de serviço. Toque para ver.', c.tk.length ? barras(c.tk.slice(0, 6)) : 'Nenhum retrabalho neste filtro.');
         var ls = Object.keys(c.sv).map(function(k) { return { n: k, v: c.sv[k] }; }).sort(function(a, b) { return (a.n === 'Outros') - (b.n === 'Outros') || b.v - a.v; });
         h += caixa('c12', 'O que foi feito', 'Os 6 tipos de serviço mais executados, pelas palavras da descrição.', ls.length ? barras(ls.slice(0, 6)) : 'Nenhuma atividade neste filtro.') + '</div>';
       }
@@ -1813,9 +1791,9 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       }
 
       if (pn.aba === 'equip') {
-        var le = Object.keys(c.E).map(function(t) { return c.E[t]; }).filter(function(e) { return e.tur || e.pend; }).sort(function(a, b) { return b.par - a.par || b.tur - a.tur || (a.t < b.t ? -1 : 1); });
-        h += '<div class="pn-grade">' + caixa('c7', 'Todos os equipamentos', le.length + ' equipamentos no filtro, dos que mais param aos que menos param.', '<div class="pn-rola"><table class="pn-tab"><tr><th>TAG</th><th class="num">Paradas</th><th class="num">Retornos</th><th class="num">Retrab.</th><th class="num so-pc">Liberação</th><th class="num so-pc">Turnos em manutenção</th><th class="num so-pc">Turnos com pendência</th></tr>' +
-          le.map(function(e) { return '<tr><td><b>' + esc(e.t) + '</b></td><td class="num">' + e.par + '</td><td class="num">' + e.volta + '</td><td class="num">' + e.rt + '</td><td class="num so-pc">' + pct(e.lib, e.tur) + '</td><td class="num so-pc">' + e.tur + '</td><td class="num so-pc">' + e.pend + '</td></tr>'; }).join('') + '</table></div>');
+        var le = Object.keys(c.E).map(function(t) { return c.E[t]; }).filter(function(e) { return e.tur || e.pend; }).sort(function(a, b) { return b.volta - a.volta || b.rt - a.rt || b.tur - a.tur || (a.t < b.t ? -1 : 1); });
+        h += '<div class="pn-grade">' + caixa('c7', 'Todos os equipamentos', le.length + ' equipamentos no filtro, dos que mais retornaram aos que menos retornaram.', '<div class="pn-rola"><table class="pn-tab"><tr><th>TAG</th><th class="num">Retornos</th><th class="num">Retrab.</th><th class="num">Liberação</th><th class="num so-pc">Turnos em manutenção</th><th class="num so-pc">Turnos com pendência</th></tr>' +
+          le.map(function(e) { return '<tr><td><b>' + esc(e.t) + '</b></td><td class="num">' + e.volta + '</td><td class="num">' + e.rt + '</td><td class="num">' + pct(e.lib, e.tur) + '</td><td class="num so-pc">' + e.tur + '</td><td class="num so-pc">' + e.pend + '</td></tr>'; }).join('') + '</table></div>');
         h += '<div class="c5" style="display:grid;gap:16px">' + caixa('', 'Quem mais retornou', 'Nova corretiva em até 7 dias depois de liberado. Toque para ver os serviços.', pneu + (c.rk.length ? barras(c.rk.slice(0, 10)) : 'Nenhum retorno neste filtro.')) +
           caixa('', 'Pendências abertas', d.ultimo ? 'Do último relatório recebido: ' + quando + ', ' + esc(d.ultimo.r) + '.' : 'Nenhum relatório recebido.', c.pend.length ? '<div class="pn-det">' + c.pend.map(function(a) { return '<div><b>' + esc(a[1]) + '</b> ' + esc(a[2]) + '</div>'; }).join('') + '</div>' : 'Nenhuma pendência neste filtro.') + '</div></div>';
       }
@@ -2201,13 +2179,12 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
       titulo('O que foi feito', 'Atividades executadas por tipo de serviço. O tipo é reconhecido pelas palavras da descrição.', 40 + 17 * Math.min(sv.length, 6));
       sv.length ? barrasPDF(sv.slice(0, 6)) : vazio('Nenhuma atividade neste filtro.');
 
-      titulo('Equipamentos que mais param', 'Paradas são as vezes em que o equipamento entrou para corretiva. Serviço que segue no turno seguinte sem liberar conta uma vez.', 72 + 17 * Math.min(c.pk.length, 10));
-      if (c.pk.length) tabela([['TAG', E + 6], ['Paradas', E + 112, 1], ['Retornos', E + 166, 1], ['Retrabalhos', E + 232, 1], ['Principais motivos (vezes)', E + 250]], c.pk.slice(0, 10).map(function(e) { var x = c.E[e.n]; return [[e.n, TXT, 1], [String(e.v), TXT, 1], String(x.volta), String(x.rt), e.m]; }));
-      else vazio('Nenhuma parada neste filtro.');
+      titulo('Como ler', '', 60);
+      ['Liberação: equipamentos atendidos no turno que saíram liberados e sem pendência no mesmo turno.', 'Retorno: corretivas liberadas que voltaram com nova corretiva em até 7 dias, sobre o total de corretivas liberadas. Retrabalho: a parte do retorno em que o tipo de serviço se repetiu. Preventiva, lavagem e serviço de oficina não entram.'].forEach(function(t) { P.quebra(t, W, 9.5).forEach(function(l) { P.texto(l, E, y + 8, 9.5, CZ); y += 12.5; }); });
 
       function voltas(l, dados, tipo) {
         function sv(g) { return g.a.map(function(a) { return a.s.trim(); }).join('; '); }
-        tabela([['TAG', E + 6], [tipo ? 'Vezes' : 'Vezes', E + 92, 1], ['Última volta', E + 106], [tipo ? 'Tipo: serviço liberado > serviço da volta' : 'Serviço liberado > serviço da volta', E + 178]], l.slice(0, 10).map(function(r) {
+        tabela([['TAG', E + 6], ['Vezes', E + 92, 1], ['Última volta', E + 106], [tipo ? 'Tipo: serviço liberado > serviço da volta' : 'Serviço liberado > serviço da volta', E + 178]], l.slice(0, 10).map(function(r) {
           var u = dados[r.n][dados[r.n].length - 1];
           return [[r.n, TXT, 1], String(r.v), br(u[1].d) + (u[1].n ? ' noite' : ' dia'), (tipo ? u[2] + ': ' : '') + sv(u[0]) + ' (' + br(u[0].d) + ') > ' + sv(u[1])];
         }));
@@ -2220,9 +2197,6 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
 
       titulo('Pendências abertas (' + c.pend.length + ')', d.ultimo ? 'Do último relatório recebido: ' + brAno(d.ultimo.d) + ', turno ' + (d.ultimo.n ? 'da noite' : 'do dia') + ', ' + d.ultimo.r + '.' : 'Nenhum relatório recebido.', 70);
       c.pend.length ? tabela([['TAG', E + 6], ['Pendência', E + 80]], c.pend.map(function(a) { return [[a[1], TXT, 1], a[2]]; })) : vazio('Nenhuma pendência neste filtro.');
-
-      titulo('Como ler', '', 60);
-      ['Paradas: o app registra quantas vezes o equipamento entrou, não quantas horas ficou parado.', 'Liberação: equipamentos atendidos no turno que saíram liberados e sem pendência no mesmo turno.', 'Retorno: corretivas liberadas que voltaram com nova corretiva em até 7 dias, sobre o total de corretivas liberadas. Retrabalho: a parte do retorno em que o tipo de serviço se repetiu. Preventiva, lavagem e serviço de oficina não entram.'].forEach(function(t) { P.quebra(t, W, 9.5).forEach(function(l) { P.texto(l, E, y + 8, 9.5, CZ); y += 12.5; }); });
 
       for (var i = 0; i < P.total(); i++) {
         P.pagina(i); P.linha(E, P.A - 38, D, '#cbd5e1');
