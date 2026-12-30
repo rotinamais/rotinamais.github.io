@@ -15,12 +15,14 @@ concurrency:
 jobs:
   coletar:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Lista anterior
         run: git fetch -q --depth 1 origin fique-ligado-noticias && git show FETCH_HEAD:noticias.json > /tmp/anterior.json || echo "primeira vez"
       - name: Ler os canais
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: mkdir -p /tmp/saida && python3 fique-ligado-coletor/coletor.py /tmp/saida/noticias.json /tmp/anterior.json
       - name: Gravar no ramo das notícias
         run: |

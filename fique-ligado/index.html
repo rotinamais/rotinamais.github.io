@@ -992,6 +992,8 @@
     .topo { background: var(--surface); border-bottom: 1px solid var(--border); padding-top: 10px; }
     .card-excerpt { font-size: 0.95rem; line-height: 1.55; -webkit-line-clamp: 6; }
     .summary-box { font-size: 1.08rem; line-height: 1.65; }
+    .reader-body:has(p) { margin-top: 20px; }
+    .reader-body .nota-ia { font: 400 0.8rem/1.4 'Inter', sans-serif; color: var(--text-muted); }
     .btn-mais { display: block; width: 100%; margin-top: 16px; padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--primary); font: 700 0.92rem 'Inter', sans-serif; cursor: pointer; }
     [hidden] { display: none !important; }
     .source-badge { max-width: 100%; white-space: normal; }
@@ -1745,12 +1747,13 @@
         </div>
         <h2 style="font-family:'Merriweather',Georgia,serif;font-size:1.65rem;line-height:1.28;margin-bottom:16px;">${escapeHtml(a.title)}</h2>
         ${a.image ? `<img src="${escapeHtml(a.image)}" referrerpolicy="no-referrer" onerror="this.remove()" alt="" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />` : ''}
-        ${a.summary ? `<div class="summary-box">
+        ${a.summary && !(a.link && a.body.length) ? `<div class="summary-box">
           <strong>Resumo Rápido</strong>
           ${escapeHtml(a.summary)}
         </div>` : ''}
         <div class="reader-body">
           ${a.body.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+          ${a.link && a.body.length ? `<p class="nota-ia">Resumo feito por IA a partir da matéria de ${escapeHtml(a.source)}. Pode conter erros.</p>` : ''}
         </div>
         ${galleryHtml}
         ${a.link ? `<a class="btn-origem" href="${escapeHtml(a.link)}" target="_blank" rel="noopener">Ler a matéria completa em ${escapeHtml(a.source)}</a>` : ''}
@@ -1896,7 +1899,7 @@
         .map(x => Object.assign({
           id: x.id, featured: !!x.destaque, category: String(x.categoria || 'Outros'), source: String(x.fonte),
           title: String(x.titulo), summary: String(x.resumo || ''), image: seguro(x.imagem),
-          gallery: [], body: [], link: x.link
+          gallery: [], body: Array.isArray(x.completo) ? x.completo.map(String) : [], link: x.link
         }, quando(x.data)));
     }
 
