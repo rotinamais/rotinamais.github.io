@@ -11,9 +11,11 @@ REG = 'Minha região'
 # (fonte, endereço, categoria) — categoria None: só entra se falar da região;
 # dicionário: a categoria vem do endereço da matéria, o resto é ignorado
 CANAIS = [
+    ('Correio Regional', 'https://correioregional.net/category/vazante/feed/', REG),
+    ('Correio Regional', 'https://correioregional.net/feed/', REG),
+    ('VZ1 Notícias', 'https://www.vz1.com.br/rss.xml', REG),  # republica O Vazantino
     ('JP Agora', 'https://jpagora.com/feed/', REG),
     ('Clube Notícia', 'https://clubenoticia.com.br/feed/', REG),
-    ('Patos Notícias', 'https://patosnoticias.com.br/feed/', REG),
     ('Paracatu.net', 'https://paracatu.net/feed/', REG),
     ('g1 Triângulo', G1 + 'mg/triangulo-mineiro/', None),
     ('g1 Grande Minas', G1 + 'mg/grande-minas/', None),
@@ -50,7 +52,7 @@ BOLSA = re.compile(r'ibovespa|\bB3\b|bolsa de valores|pregão|wall street|nasdaq
 MINA = re.compile(r'minera(ção|dora)|minério|\bVale \(?VALE3|\bNexa\b', re.I)
 DIA = 864e5
 AGORA = int(time.time() * 1000)
-POR_CANAL, POR_CATEGORIA, MIN = 10, 24, 20
+POR_CANAL, POR_CATEGORIA, POR_REGIAO, MIN = 15, 24, 50, 20
 
 
 def texto(s, n):
@@ -111,6 +113,8 @@ def ler(canal):
         res = texto(c.get('description') or c.get('summary') or c.get('encoded'), 220)
         tudo = t + ' ' + res
         k = next((v for p, v in cat.items() if p in l), None) if isinstance(cat, dict) else cat
+        if t.startswith('Previsão do tempo') and 'Vazante' not in t:
+            continue
         if CIDADES.search(tudo):
             k = REG
         elif k in ('Economia', 'Finanças', 'Mercado Financeiro'):
@@ -147,7 +151,7 @@ def main(saida, anterior):
     for x in tudo:
         x.pop('destaque', None)
         t = re.sub(r'\W+', '', x['titulo'].lower())
-        if x['id'] in vistos or t in vistos or conta.get(x['categoria'], 0) >= POR_CATEGORIA:
+        if x['id'] in vistos or t in vistos or conta.get(x['categoria'], 0) >= (POR_REGIAO if x['categoria'] == REG else POR_CATEGORIA):
             continue
         vistos |= {x['id'], t}
         conta[x['categoria']] = conta.get(x['categoria'], 0) + 1
@@ -155,7 +159,11 @@ def main(saida, anterior):
     if len(itens) < MIN:
         sys.exit(f'Só {len(itens)} notícias: mantendo a lista anterior')
     # Destaques: um da região e dois de outros assuntos, recentes e com foto
-    for grupo in ([REG], ['Mineração', 'Economia', 'Bolsa de Valores', 'Mercado Financeiro', 'Finanças'], ['Esportes', 'Tecnologia', 'Cinema', 'TV', 'Artista', 'Fama']):
+    vz = next((x for x in itens if x['imagem'] and AGORA - x['data'] < 3 * DIA and 'vazante' in (x['titulo'] + x['resumo']).lower()
+               and not x['titulo'].startswith('Previsão')), None)
+    if vz:
+        vz['destaque'] = True
+    for grupo in ([] if vz else [REG], ['Mineração', 'Economia', 'Bolsa de Valores', 'Mercado Financeiro', 'Finanças'], ['Esportes', 'Tecnologia', 'Cinema', 'TV', 'Artista', 'Fama']):
         for x in itens:
             if x['categoria'] in grupo and x['imagem'] and AGORA - x['data'] < 3 * DIA:
                 x['destaque'] = True
