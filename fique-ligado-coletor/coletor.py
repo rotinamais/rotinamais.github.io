@@ -13,7 +13,7 @@ REG = 'Minha região'
 CANAIS = [
     ('Correio Regional', 'https://correioregional.net/category/vazante/feed/', REG),
     ('Correio Regional', 'https://correioregional.net/feed/', REG),
-    ('VZ1 Notícias', 'https://www.vz1.com.br/rss.xml', REG),  # republica O Vazantino
+    ('VZ1 Notícias', 'https://www.vz1.com.br/rss.xml', None),  # republica O Vazantino
     ('Patos Hoje', 'https://patoshoje.com.br/latest/feed/', REG),
     ('Paracatu News', 'https://paracatunews.com.br/rss.xml', None),
     ('JP Agora', 'https://jpagora.com/feed/', REG),
@@ -49,7 +49,7 @@ CANAIS = [
     ('Folha de S.Paulo', FOLHA % 'esporte', 'Esportes'),
     ('Agência Brasil', EBC % 'esportes', 'Esportes'),
 ]
-CIDADES = re.compile(r'\b(Vazante|Paracatu|Una[ií]|Patos de Minas|João Pinheiro|Guarda-Mor|Lagamar|Lagoa Grande|Presidente Olegário|Coromandel|Noroeste de Minas|Noroeste Mineiro)\b')
+CIDADES = re.compile(r'\b(Vazante|Paracatu|Una[ií]|Patos de Minas|João Pinheiro|Guarda-Mor|Lagamar|Lagoa Grande|Presidente Olegário|Coromandel|Noroeste de Minas|Noroeste Mineiro|VAZANTE|PARACATU|UNA[IÍ]|PATOS DE MINAS|JOÃO PINHEIRO|GUARDA-MOR|LAGAMAR|LAGOA GRANDE|PRESIDENTE OLEGÁRIO|COROMANDEL|NOROESTE DE MINAS|NOROESTE MINEIRO)\b')
 BOLSA = re.compile(r'ibovespa|\bB3\b|bolsa de valores|pregão|wall street|nasdaq|\bações\b', re.I)
 MINA = re.compile(r'minera(ção|dora)|minério|\bVale \(?VALE3|\bNexa\b', re.I)
 DIA = 864e5
@@ -186,9 +186,11 @@ def ler(canal, antigas):
     for x in out:
         if x['categoria'] == REG and not (x['data'] and x['imagem']):
             v = antigas.get(x['id'])
-            if v:
+            if v and v.get('lido'):
+                x['lido'] = 1
                 x['data'], x['imagem'] = x['data'] or v['data'], x['imagem'] or v['imagem']
             else:
+                x['lido'] = 1
                 completar(x)
     return [x for x in out if x['data'] and AGORA - x['data'] < 30 * DIA]
 
@@ -215,7 +217,8 @@ def main(saida, anterior):
     tudo += [v for v in velhas if v['fonte'] in falhas and AGORA - v['data'] < 3 * DIA]
     tudo.sort(key=lambda x: -x['data'])
     vistos, conta, itens = set(), {}, []
-    for x in tudo:
+    # Vazante primeiro, para nunca ficar de fora quando a região tem muita notícia
+    for x in sorted(tudo, key=lambda x: 'vazante' not in (x['titulo'] + x['resumo']).lower()):
         x.pop('destaque', None)
         t = re.sub(r'\W+', '', x['titulo'].lower())
         if x['id'] in vistos or t in vistos or conta.get(x['categoria'], 0) >= (POR_REGIAO if x['categoria'] == REG else POR_CATEGORIA):
@@ -223,6 +226,7 @@ def main(saida, anterior):
         vistos |= {x['id'], t}
         conta[x['categoria']] = conta.get(x['categoria'], 0) + 1
         itens.append(x)
+    itens.sort(key=lambda x: -x['data'])
     if len(itens) < MIN:
         sys.exit(f'Só {len(itens)} notícias: mantendo a lista anterior')
     # Destaques: um da região e dois de outros assuntos, recentes e com foto

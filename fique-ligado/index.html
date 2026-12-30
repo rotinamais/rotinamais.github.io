@@ -987,6 +987,8 @@
     html.dark .btn-origem { color: #0B1120; }
     .passos { padding-left: 20px; display: grid; gap: 8px; font-size: 0.95rem; }
     html:not(.dark) .source-badge { color: var(--text) !important; }
+    .card-img-wrap.sem-foto { aspect-ratio: auto !important; height: 46px; background: linear-gradient(120deg, #1E3A8A, #2563EB 65%, #B45309); }
+    .btn-mais { display: block; width: 100%; margin-top: 16px; padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--primary); font: 700 0.92rem 'Inter', sans-serif; cursor: pointer; }
     [hidden] { display: none !important; }
     @media (max-width: 820px) {
       .width-selector { display: none; }
@@ -1542,6 +1544,7 @@
 
     function setCategory(cat) {
       state.activeCategory = cat;
+      limite = 20;
       renderTabs();
       renderFeed();
       persist();
@@ -1565,14 +1568,18 @@
       });
     }
 
+    function foto(a) {
+      const selo = `<span class="cat-badge">${escapeHtml(a.category)}</span>`;
+      return a.image
+        ? `<div class="card-img-wrap"><img src="${escapeHtml(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('sem-foto');this.remove()" />${selo}</div>`
+        : `<div class="card-img-wrap sem-foto">${selo}</div>`;
+    }
+
     function renderFeaturedCard(a) {
       const saved = state.savedIds.includes(a.id);
       return `
         <article class="card-featured" onclick="openReader(${a.id})">
-          <div class="card-img-wrap">
-            <img src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" loading="lazy" />
-            <span class="cat-badge">${escapeHtml(a.category)}</span>
-          </div>
+          ${foto(a)}
           <div class="card-body">
             <div class="meta-line">
               ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.dateLabel)}</span>
@@ -1591,10 +1598,7 @@
       const saved = state.savedIds.includes(a.id);
       return `
         <article class="card-recent" onclick="openReader(${a.id})">
-          <div class="card-img-wrap">
-            <img src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" loading="lazy" />
-            <span class="cat-badge">${escapeHtml(a.category)}</span>
-          </div>
+          ${foto(a)}
           <div class="card-body">
             <div class="meta-line">
               ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.dateLabel)}</span>
@@ -1613,7 +1617,7 @@
       const saved = state.savedIds.includes(a.id);
       return `
         <article class="card-compact" onclick="openReader(${a.id})">
-          <img class="compact-thumb" src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" loading="lazy" />
+          <img class="compact-thumb" src="${escapeHtml(a.image || 'icon-192.png')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='icon-192.png'" />
           <div class="compact-info">
             <div class="meta-line">
               ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.dateLabel)}</span>
@@ -1627,6 +1631,7 @@
         </article>`;
     }
 
+    let limite = 20;
     function renderFeed() {
       const list = getFilteredArticles();
       const root = document.getElementById('feedContainer');
@@ -1662,7 +1667,8 @@
             <h3>Notícias Recentes</h3>
             <span>${recent3Days.length} matérias</span>
           </div>
-          <div class="recent-grid">${recent3Days.map(renderRecentCard).join('')}</div>`;
+          <div class="recent-grid">${recent3Days.slice(0, limite).map(renderRecentCard).join('')}</div>`;
+        if (recent3Days.length > limite) html += `<button class="btn-mais" onclick="limite += 20; renderFeed()">Mostrar mais notícias</button>`;
       }
 
       if (older.length) {
@@ -1726,11 +1732,11 @@
           ${renderSourceBadge(a.source)} <span>• ${escapeHtml(a.category)} • ${escapeHtml(a.dateLabel)}</span>
         </div>
         <h2 style="font-family:'Merriweather',Georgia,serif;font-size:1.65rem;line-height:1.28;margin-bottom:16px;">${escapeHtml(a.title)}</h2>
-        <img src="${escapeHtml(a.image)}" onerror="this.onerror=null;this.src='icon-512.png'" alt="${escapeHtml(a.title)}" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
-        <div class="summary-box">
+        ${a.image ? `<img src="${escapeHtml(a.image)}" referrerpolicy="no-referrer" onerror="this.remove()" alt="" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />` : ''}
+        ${a.summary ? `<div class="summary-box">
           <strong>Resumo Rápido</strong>
           ${escapeHtml(a.summary)}
-        </div>
+        </div>` : ''}
         <div class="reader-body">
           ${a.body.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
         </div>
@@ -1857,7 +1863,8 @@
       if (o) fechar(o.id);
     });
 
-    // ---------- Notícias: noticias.json, ao lado desta página ----------
+    // ---------- Notícias: lista gravada a cada 30 min pelo coletor (GitHub) ----------
+    const LISTA = 'https://raw.githubusercontent.com/rotinamais/rotinamais.github.io/fique-ligado-noticias/noticias.json';
     const EXEMPLOS = ARTICLES;
     let ultimaBusca = 0;
 
@@ -1876,19 +1883,29 @@
         .sort((a, b) => b.data - a.data)
         .map(x => Object.assign({
           id: x.id, featured: !!x.destaque, category: String(x.categoria || 'Outros'), source: String(x.fonte),
-          title: String(x.titulo), summary: String(x.resumo || ''), image: seguro(x.imagem) || 'icon-512.png',
+          title: String(x.titulo), summary: String(x.resumo || ''), image: seguro(x.imagem),
           gallery: [], body: [], link: x.link
         }, quando(x.data)));
+    }
+
+    function mostrarAtualizacao(ms) {
+      if (!(ms > 0)) return;
+      const q = quando(ms).dateLabel.replace(' • ', ' às ').toLowerCase();
+      document.querySelector('.edition-date-label').textContent = 'Atualizado ' + q;
+      // Só oferece as categorias que têm notícia
+      const tem = new Set(ARTICLES.map(a => a.category).concat('Todas', 'Salvos', 'Minha região'));
+      document.querySelectorAll('#categorySelect option').forEach(o => { o.hidden = o.disabled = !tem.has(o.value); });
     }
 
     async function carregarNoticias() {
       ultimaBusca = Date.now();
       const aviso = document.getElementById('aviso');
       try {
-        const r = await fetch('noticias.json', { cache: 'no-cache' });
+        const r = await fetch(LISTA, { cache: 'no-cache' });
         if (!r.ok) throw new Error(r.status);
         const d = await r.json(), l = preparar(d.itens);
         ARTICLES = l.length ? l : EXEMPLOS;
+        if (l.length) mostrarAtualizacao(d.atualizado);
         if (l.length && !l.some(a => a.featured)) l.slice(0, 3).forEach(a => { a.featured = true; });
         aviso.textContent = !l.length ? 'As matérias abaixo são textos de exemplo. As notícias de verdade ainda não foram ligadas.'
           : navigator.onLine === false ? 'Sem internet: mostrando as últimas notícias guardadas.' : '';
