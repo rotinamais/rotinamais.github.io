@@ -1,28 +1,17 @@
-import urllib.request,re,concurrent.futures as c
-F='''https://correioregional.net/feed/
-https://correioregional.net/category/vazante/feed/
-https://www.vz1.com.br/feed
-https://www.vz1.com.br/rss
-https://www.vz1.com.br/rss.xml
-https://www.vz1.com.br/feed.xml
-https://www.vz1.com.br/rss/noticias
-https://www.vz1.com.br/sitemap.xml
-https://www.vz1.com.br/robots.txt'''.split()
-def t(u):
+import urllib.request,re
+from urllib.parse import urljoin
+def g(u):return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 (compatible; FiqueLigado/1.0; +https://rotinamais.github.io/fique-ligado/)'}),timeout=20).read().decode('utf8','ignore')
+for base in('https://paracatunews.com.br/','https://patoshoje.com.br/','https://www.patos1.com.br/','https://www.patosja.com.br/','https://patosagora.net/','https://www.vz1.com.br/','https://portalparacatu.com/'):
+    c=[]
     try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 (compatible; FiqueLigado/1.0; +https://rotinamais.github.io/fique-ligado/)'}),timeout=20);b=r.read(3000000).decode('utf8','ignore')
-        it=re.findall(r'<(?:item|entry)[\s>].*?</(?:item|entry)>',b,re.S);x=it[0] if it else ''
-        d=(re.search(r'<(?:pubDate|published|dc:date)>(.*?)<',x) or [0,''])[1]
-        ti=re.sub(r'<!\[CDATA\[|\]\]>','',(re.search(r'<title[^>]*>(.*?)</title>',x,re.S) or [0,''])[1]).strip()[:60]
-        im='media' if '<media:' in x else 'encl' if '<enclosure' in x else 'img' if '<img' in x or '&lt;img' in x else '-'
-        return f'SONDA {len(it):3} {im:5} {d[:25]:25} {u} | {ti}'
-    except Exception as e:return f'SONDA   X {str(e)[:50]} {u}'
-for l in c.ThreadPoolExecutor(12).map(t,F):print(l)
-
-for u in('https://www.vz1.com.br/','https://patosnoticias.com.br/feed/','https://www.vz1.com.br/robots.txt','https://correioregional.net/feed/'):
-    try:
-        b=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 (compatible; FiqueLigado/1.0)'}),timeout=20).read().decode('utf8','ignore')
-        print('SONDA',u,len(b));
-        for m in re.findall(r'<link[^>]+(?:rss|atom)[^>]*>|href="[^"]*(?:rss|feed)[^"]*"',b)[:6]:print('SONDA  ',m)
-        x=re.search(r'<item.*?</item>',b,re.S);print('SONDA  ',re.sub(r'\s+',' ',x[0])[:700] if x else b[:300].replace(chr(10),' / '))
-    except Exception as e:print('SONDA',u,e)
+        b=g(base);print('SONDA',base,len(b))
+        for m in re.findall(r'<link[^>]+(?:rss|atom)\+xml[^>]*>|<a[^>]+href="[^"]*(?:rss|feed)[^"]*"',b)[:6]:
+            h=re.search(r'href="([^"]+)"',m)
+            if h:c.append(urljoin(base,h[1]))
+    except Exception as e:print('SONDA',base,e)
+    for u in dict.fromkeys(c+[base+x for x in('rss.xml','feed/','rss','rss/','feed.xml','rss/noticias','rss/ultimas-noticias','index.xml','feeds/posts/default')]):
+        try:
+            b=g(u);it=re.findall(r'<(?:item|entry)[\s>].*?</(?:item|entry)>',b,re.S)
+            if it:print('SONDA  OK',u,len(it),re.sub(r'\s+',' ',it[0])[:900])
+        except Exception as e:
+            if u in c:print('SONDA  X',u,e)
