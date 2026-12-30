@@ -16,6 +16,8 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
     LINK = novo;
     try { localStorage.setItem('ph_turno_link', novo); } catch (e) {}
   }
+  // Link da gestão (&painel=1) abre só o painel; o link normal da equipe volta ao completo
+  if (RE.test(novo)) try { /[#&]painel=1/.test(location.hash) ? localStorage.setItem('ph_turno_so_painel', '1') : localStorage.removeItem('ph_turno_so_painel'); } catch (e) {}
   if (!RE.test(LINK)) LINK = '';
   if (LINK) Fila.guardarLink(LINK).catch(function() {});
   // No iPhone o atalho guarda o endereço, então o código continua nele
@@ -281,6 +283,9 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
 #inst a{background:#f59e0b;color:#0f172a}#inst button{border:1px solid #475569;background:#0f172a}
 #fila-ponto{background:#e11d48}
 @media(max-width:350px){#btn-instalar{width:30px}#btn-topo-editar{padding-left:6px;padding-right:6px;font-size:10px}#linha-titulo{gap:4px}}
+.so-painel #tab-paineis,.so-painel #tab-checklist,.so-painel #tab-frota,.so-painel #tab-fechamento,.so-painel #tab-painel,.so-painel #btn-topo-editar{display:none!important}
+.so-painel #linha-titulo{display:flex!important}
+.so-painel header nav{display:none!important}
 </style>
 </head>
 <body data-aba="paineis">
@@ -1835,9 +1840,9 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
           var ev = e.ev === 'Salvo' ? ['ok', '✓ Salvo'] : e.ev === 'Corrigido' ? ['info', '✎ Corrigido'] : e.ev === 'Excluído' ? ['meio', '🗑️ Excluído'] : e.ev === 'Começou' ? (e.aberto ? ['meio', 'Preenchendo'] : ['mal', '✕ Começou e não salvou']) : ['mal', '✕ Não salvo'];
           var vivo = e.id && !excl[e.id];
           corpo += '<button type="button" class="pn-log" onclick="painelLog(this)"><time>' + e.q.slice(11, 16) + '</time><div>' + esc(e.r || 'Sem nome') + ' <span class="pn-ev ' + ev[0] + '">' + ev[1] + '</span><small>' + (e.d ? 'Turno ' + (e.n ? 'da noite' : 'do dia') + ' de ' + br(e.d) + ' · Letra ' + e.l : '') + (e.id ? ' · <span style="white-space:nowrap">' + esc(e.id) + '</span>' : '') + '</small>' + (e.det ? '<small>' + esc(e.det) + '</small>' : '') + '</div></button>' +
-            (vivo ? botoesAdmin(e.id, e.d, e.n) : '<div class="pn-adm"><button type="button" class="mal" data-adm="log" data-id="' + esc(e.id || '') + '" data-q="' + esc(e.q) + '" data-ev="' + esc(e.ev) + '" data-r="' + esc(e.r) + '">🗑️ Apagar do log</button></div>').replace('pn-adm"', 'pn-adm hidden"');
+            (vivo ? botoesAdmin(e.id, e.d, e.n) : soVer() ? '' : '<div class="pn-adm"><button type="button" class="mal" data-adm="log" data-id="' + esc(e.id || '') + '" data-q="' + esc(e.q) + '" data-ev="' + esc(e.ev) + '" data-r="' + esc(e.r) + '">🗑️ Apagar do log</button></div>').replace('pn-adm"', 'pn-adm hidden"');
         });
-        h += '<div class="pn-grade">' + caixa('c12', 'Log de lançamentos', 'Data e hora em que cada relatório foi lançado, com o responsável. Toque em uma linha para ver o relatório, editar ou excluir.',
+        h += '<div class="pn-grade">' + caixa('c12', 'Log de lançamentos', 'Data e hora em que cada relatório foi lançado, com o responsável. Toque em uma linha para ver o relatório' + (soVer() ? '' : ', editar ou excluir') + '.',
           '<button type="button" class="pn-rel" onclick="relAbrir(\'' + (d.ultimo && c.noPer(d.ultimo.d) ? d.ultimo.d + '\',' + d.ultimo.n : (pn.ate < d.agora.slice(0, 10) ? pn.ate : d.agora.slice(0, 10)) + '\',0') + ')">📄 Relatório do turno</button><div class="pn-tres"><div><b>' + quantos('Salvo') + '</b>salvos</div><div><b>' + quantos('Corrigido') + '</b>correções</div><div><b>' + (quantos('Começou') + quantos('Não salvo')) + '</b>não salvos</div></div>' + (corpo || 'Nenhum lançamento neste período.')) + '</div>';
       }
       $('pn-graficos').innerHTML = h;
@@ -1855,13 +1860,18 @@ var LINK = '', IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(n
     }
     window.painelRetorno = function(i, el) { alternar(el, linhasVolta(pn.ret[pn.rk[i].n])); };
     window.painelRetrab = function(i, el) { alternar(el, linhasVolta(pn.ret2[pn.tk[i].n])); };
+    // Quem entrou com senha só para ver não tem os botões; o servidor também recusa
+    function soVer() { return pnAcesso.charAt(0) === 'v'; }
     function botoesAdmin(id, dia, n) {
+      var ver = '<button type="button" onclick="relAbrir(\'' + dia + '\',' + n + ',\'' + esc(id) + '\')">📄 Ver relatório</button>';
+      if (soVer()) return '<div class="pn-adm">' + ver + '</div>';
       return '<div class="pn-adm"><button type="button" onclick="relAbrir(\'' + dia + '\',' + n + ',\'' + esc(id) + '\')">📄 Ver relatório</button><button type="button" data-adm="editar" data-id="' + esc(id) + '">✏️ Editar</button><button type="button" class="mal" data-adm="excluir" data-id="' + esc(id) + '">🗑️ Excluir relatório</button></div>';
     }
     $('pn-graficos').addEventListener('click', function(e) {
       var b = e.target.closest('[data-adm]');
       if (!b) return;
       var t = b.dataset, texto = b.innerText;
+      if (soVer()) return;
       if (!pnAcesso) { $('painel-rolagem').scrollTop = 0; $('pn-erro').innerText = 'Entre com a senha para editar ou excluir.'; return; }
       if (t.adm === 'excluir' && !confirm('EXCLUIR o relatório ' + t.id + '?\n\nEle sai do painel e das abas da planilha. Uma cópia fica guardada na aba Excluidos.')) return;
       if (t.adm === 'log' && !confirm('Apagar esta linha do log? Isso não pode ser desfeito.')) return;
@@ -2319,6 +2329,15 @@ $('fila').addEventListener('click', function(e) {
     }
   });
 });
+
+/* Link da gestão: só o painel */
+(function() {
+  var so = false;
+  try { so = localStorage.getItem('ph_turno_so_painel') === '1'; } catch (e) {}
+  if (!so || !LINK) return;
+  document.body.classList.add('so-painel');
+  mudarAba('painel');
+})();
 
 /* Instalação */
 (function() {
