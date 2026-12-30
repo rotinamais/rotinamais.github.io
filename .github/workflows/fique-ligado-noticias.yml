@@ -1,9 +1,10 @@
 name: Fique Ligado - notícias
-# A cada 30 minutos lê os canais e grava só no ramo "fique-ligado-noticias".
+# Lê os canais mais ou menos a cada 30 minutos (roda só se a última lista tiver mais de 25) e grava só no ramo "fique-ligado-noticias".
 # Não mexe no ramo main nem publica o site de novo.
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    # O GitHub pula boa parte dos horários; por isso há vários por hora
+    - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,11 +21,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Lista anterior
         run: git fetch -q --depth 1 origin fique-ligado-noticias && git show FETCH_HEAD:noticias.json > /tmp/anterior.json || echo "primeira vez"
+      - name: Já está atualizado?
+        id: v
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, time
+          try:
+              idade = time.time() - json.load(open('/tmp/anterior.json'))['atualizado'] / 1000
+          except Exception:
+              idade = 1e9
+          print('pular=' + ('1' if os.environ['GITHUB_EVENT_NAME'] == 'schedule' and idade < 25 * 60 else '0'))
+          PY
       - name: Ler os canais
+        if: steps.v.outputs.pular != '1'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: mkdir -p /tmp/saida && python3 fique-ligado-coletor/coletor.py /tmp/saida/noticias.json /tmp/anterior.json
       - name: Gravar no ramo das notícias
+        if: steps.v.outputs.pular != '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
