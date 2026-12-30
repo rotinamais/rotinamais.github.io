@@ -22,5 +22,17 @@
         "C2:4C:56:B0:79:17:BC:86:E5:ED:0D:07:48:8F:5A:45:25:6F:AB:21:B6:5D:9E:31:96:88:8B:D8:52:AC:02:0B"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.marcos.turnovzt",
+      "sha256_cert_fingerprints": [
+        "7A:D5:12:A2:1F:17:01:42:6C:75:C0:AF:61:FC:9D:EB:73:F6:AE:4B:A3:49:A3:0F:5D:0F:97:40:D3:8F:D6:30"
+      ]
+    }
   }
 ]
