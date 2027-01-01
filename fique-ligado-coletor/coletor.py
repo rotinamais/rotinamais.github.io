@@ -55,6 +55,7 @@ MINA = re.compile(r'minera(ção|dora)|minério|\bVale \(?VALE3|\bNexa\b', re.I)
 DIA = 864e5
 RESUMO = 550
 AGORA = int(time.time() * 1000)
+RUIM = r'logo|favicon|placeholder|default[\w-]*\.(jpe?g|png|webp)|media-amazon|admin-ajax|pixel'   # marca do site, anúncio ou imagem vazia
 POR_CANAL, POR_CATEGORIA, POR_REGIAO, MIN = 15, 24, 60, 20
 
 
@@ -150,7 +151,7 @@ def completar(x):
                 x['data'] = data(f'{m[3]}-{m[2]}-{m[1]}T{int(m[4] or 0):02}:{m[5] or "00"}:00')
     if not x['imagem']:
         i = re.sub(r'^http:', 'https:', meta('og:image') or meta('twitter:image'))
-        x['imagem'] = i if i.startswith('https://') and not re.search(r'logo|default|favicon|placeholder', i, re.I) else ''
+        x['imagem'] = i if i.startswith('https://') and not re.search(RUIM, i, re.I) else ''
     return True
 
 
@@ -293,19 +294,22 @@ def ler(canal, antigas):
                     '_t': max((texto(c.get(q), 6000) for q in ('encoded', 'content', 'description', 'summary')), key=len)})
     out.sort(key=lambda x: -(x['data'] or AGORA))
     out = out[:POR_CANAL]
+    def limpar():
+        # Foto repetida em várias matérias do mesmo site é a marca dele, não a foto da notícia
+        fotos = [x['imagem'] for x in out]
+        for x in out:
+            if x['imagem'] and (fotos.count(x['imagem']) > 2 or re.search(RUIM, x['imagem'], re.I)):
+                x['imagem'] = ''
+    limpar()
     for x in out:
         if not (x['data'] and x['imagem']):
             v = antigas.get(x['id'])
-            if v and v.get('lido') == 2:                  # já leu a página antes: não abre de novo
-                x['lido'] = 2
+            if v and v.get('lido') == 3:                  # já leu a página antes: não abre de novo
+                x['lido'] = 3
                 x['data'], x['imagem'] = x['data'] or v['data'], x['imagem'] or v['imagem']
             elif completar(x):
-                x['lido'] = 2
-    # Foto repetida em várias matérias do mesmo site é a marca dele, não a foto da notícia
-    fotos = [x['imagem'] for x in out]
-    for x in out:
-        if x['imagem'] and fotos.count(x['imagem']) > 2:
-            x['imagem'] = ''
+                x['lido'] = 3
+    limpar()
     return [x for x in out if x['data'] and AGORA - x['data'] < 30 * DIA]
 
 
