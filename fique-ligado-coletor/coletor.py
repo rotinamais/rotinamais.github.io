@@ -31,7 +31,7 @@ CANAIS = [
     ('g1', G1 + 'economia/', 'Economia'),
     ('Agência Brasil', EBC % 'economia', 'Economia'),
     ('In the Mine', 'https://www.inthemine.com.br/site/feed/', 'Mineração'),
-    ('Minera Brasil', 'https://www.minerabrasil.com.br/feed/', 'Mineração'),
+    # Minera Brasil saiu em 01/01/2027: site invadido, publicando propaganda de cassino
     ('Revista Mineração', 'https://revistamineracao.com.br/feed/', 'Mineração'),
     ('CinePOP', 'https://cinepop.com.br/feed/', 'Cinema'),
     ('g1', G1 + 'pop-arte/cinema/', 'Cinema'),
@@ -55,6 +55,8 @@ MINA = re.compile(r'minera(ção|dora)|minério|\bVale \(?VALE3|\bNexa\b', re.I)
 DIA = 864e5
 RESUMO = 550
 AGORA = int(time.time() * 1000)
+# Propaganda de apostas publicada por sites invadidos (notícia sobre o assunto, em português, continua entrando)
+SPAM = re.compile(r'\b(casinos?|krypto|pokies|slots?|betting|wetten|free spins|jackpot city|no deposit|bonus code)\b|cassino online|bônus de boas-vindas', re.I)
 RUIM = r'logo|favicon|placeholder|default[\w-]*\.(jpe?g|png|webp)|media-amazon|admin-ajax|pixel'   # marca do site, anúncio ou imagem vazia
 POR_CANAL, POR_CATEGORIA, POR_REGIAO, MIN = 15, 24, 60, 20
 
@@ -279,6 +281,8 @@ def ler(canal, antigas):
         res = texto(c.get('description') or c.get('summary'), RESUMO)
         if len(res) < 200:                                # chamada muito curta: usa o começo do texto do canal
             res = max(res, texto(c.get('encoded') or c.get('content'), RESUMO), key=len)
+        if SPAM.search(t) or re.search(r'casino|pokies|-slots?-|bonus-code', l, re.I):
+            continue
         tudo = t + ' ' + res
         k = next((v for p, v in cat.items() if p in l), None) if isinstance(cat, dict) else cat
         if t.startswith('Previsão do tempo') and 'Vazante' not in t:
@@ -332,7 +336,7 @@ def main(saida, anterior):
                 falhas.append(c[0])
                 print(f'  X {c[0]} {c[1]} {str(e)[:80]}')
     # Canal fora do ar: mantém o que já tinha dele, sem envelhecer demais
-    tudo += [dict(v, _t='') for v in velhas if v['fonte'] in falhas and AGORA - v['data'] < 3 * DIA]
+    tudo += [dict(v, _t='') for v in velhas if v['fonte'] in falhas and not SPAM.search(v['titulo']) and AGORA - v['data'] < 3 * DIA]
     tudo.sort(key=lambda x: -x['data'])
     vistos, conta, itens = set(), {}, []
     # Vazante primeiro, para nunca ficar de fora quando a região tem muita notícia

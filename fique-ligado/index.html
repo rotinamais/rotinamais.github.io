@@ -1234,201 +1234,7 @@
   <script>
     const CATEGORIES = ['Todas', 'Minha região', 'Finanças', 'Cinema', 'Fama', 'Artista', 'TV', 'Salvos'];
 
-    let ARTICLES = [
-      // Destaques do Dia (3)
-      {
-        id: 1, featured: true, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Cinema', source: 'Exemplo',
-        title: 'Estreias da semana nos cinemas misturam ficção científica e grandes retornos do drama nacional',
-        summary: 'Produções aguardadas chegam às salas de todo o país com sessões em IMAX e forte aposta em trilhas orquestrais originais.',
-        image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1000&q=80',
-        gallery: [
-          'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=900&q=80',
-          'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=900&q=80'
-        ],
-        body: [
-          'A programação cinematográfica desta semana marca um dos momentos mais diversificados da temporada. Entre superproduções internacionais e novos projetos brasileiros, o público encontra opções que vão da ficção científica intimista ao drama histórico.',
-          'Segundo exibidores consultados pelo setor, a procura antecipada por sessões noturnas e formatos de tela ampla cresceu significativamente nos últimos dias, impulsionada pelo bom boca a boca das pré-estreias.',
-          'Especialistas destacam que a retomada de narrativas autorais, somada ao cuidado técnico em fotografia e som, tem feito a diferença para reconquistar a audiência presencial.'
-        ]
-      },
-      {
-        id: 2, featured: true, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Bastidores', source: 'Exemplo',
-        title: 'Bastidores da nova temporada de premiações revelam disputas acirradas nas categorias técnicas',
-        summary: 'Diretores de fotografia, figurinistas e compositores ganham protagonismo em festivais com produções de alto acabamento visual.',
-        image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1000&q=80',
-        gallery: [
-          'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=900&q=80'
-        ],
-        body: [
-          'Os corredores dos principais festivais já fervilham com apostas sobre quais produções devem liderar as indicações técnicas do próximo ciclo de premiações.',
-          'Produtores ressaltam que o uso combinado de cenários práticos com iluminação artesanal voltou a ganhar espaço frente aos efeitos totalmente digitais, trazendo uma estética mais tátil às telas.'
-        ]
-      },
-      {
-        id: 3, featured: true, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Tecnologia', source: 'Exemplo',
-        title: 'Novas gerações de smartphones apostam em telas de alto contraste e baterias com maior autonomia',
-        summary: 'Fabricantes priorizam eficiência energética e recursos de câmera computacional voltados para gravação em baixa luminosidade.',
-        image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1000&q=80',
-        gallery: [
-          'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80'
-        ],
-        body: [
-          'A disputa no mercado de dispositivos móveis entrou em uma fase mais madura, com foco em usabilidade real no dia a dia em vez de apenas números brutos de processamento.',
-          'Sensores fotográficos maiores e gerenciamento térmico aprimorado permitem gravações mais estáveis e leitura confortável mesmo sob luz solar intensa.'
-        ]
-      },
-      // Últimos 3 dias (cards amplos)
-      {
-        id: 4, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Economia', source: 'Exemplo',
-        title: 'Pequenas e médias empresas ampliam presença digital com foco em atendimento direto ao cliente',
-        summary: 'Ferramentas simples de gestão e canais móveis ajudam negócios locais a ganhar escala sem elevar custos fixos.',
-        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'O avanço de soluções digitais acessíveis tem permitido que pequenas e médias empresas estruturem seus canais de venda e relacionamento de maneira muito mais profissional.',
-          'Levantamentos recentes mostram que a integração entre catálogo online, atendimento rápido e controle financeiro simples é o principal fator de crescimento sustentável.'
-        ]
-      },
-      {
-        id: 5, featured: false, daysAgo: 2, dateLabel: 'Texto de exemplo', category: 'Bastidores', source: 'Exemplo',
-        title: 'Estúdios abrem agenda de gravações e confirmam novidades para o entretenimento no primeiro semestre',
-        summary: 'Novos formatos de entrevistas, podcasts em vídeo e séries documentais ampliam o calendário de lançamentos.',
-        image: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'Os estúdios de áudio e vídeo já estão com a agenda aquecida para os próximos meses. A aposta clara é na convergência entre televisão tradicional e distribuição digital.',
-          'Apresentadores e produtores apostam em cenários intimistas, conversas mais diretas e participação em tempo real do público.'
-        ]
-      },
-      {
-        id: 6, featured: false, daysAgo: 2, dateLabel: 'Texto de exemplo', category: 'Esportes', source: 'Exemplo',
-        title: 'Pré-temporada acelera preparação física e equipes testam novas formações táticas',
-        summary: 'Comissões técnicas priorizam controle de carga e integração rápida dos jovens atletas promovidos da base.',
-        image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'Os primeiros treinos da temporada têm sido marcados por avaliações intensas e foco em prevenção de lesões.',
-          'Com o calendário apertado, a rotação do elenco será fundamental para manter o nível competitivo ao longo do ano.'
-        ]
-      },
-      {
-        id: 7, featured: false, daysAgo: 3, dateLabel: 'Texto de exemplo', category: 'TV', source: 'Exemplo',
-        title: 'Documentários sobre bastidores da música brasileira conquistam espaço no topo das plataformas',
-        summary: 'Resgate de arquivos raros e depoimentos inéditos atraem tanto fãs antigos quanto uma nova geração de espectadores.',
-        image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'A produção documental voltada à memória cultural vive um momento de grande valorização, combinando edição ágil com pesquisa histórica rigorosa.'
-        ]
-      },
-      {
-        id: 12, featured: false, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Fama', source: 'Exemplo',
-        title: 'Casal de celebridades surpreende fãs em pré-estreia e movimenta as redes sociais',
-        summary: 'Aparição conjunta após meses fora dos holofotes vira o assunto mais comentado da manhã.',
-        image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'A chegada do casal ao tapete vermelho pegou fotógrafos e fãs de surpresa na noite de ontem, rendendo cliques que rapidamente viralizaram.',
-          'Em breve conversa com a imprensa, ambos agradeceram o carinho do público e confirmaram novos projetos para o próximo semestre.'
-        ]
-      },
-      {
-        id: 13, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Artista', source: 'Exemplo',
-        title: 'Protagonista de série de sucesso revela preparação intensa para novo papel nos cinemas',
-        summary: 'Atriz passou por três meses de laboratório e aulas de voz antes do início das filmagens.',
-        image: 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'Conhecida por papéis dramáticos na TV, a artista contou em entrevista que o novo longa exigiu uma imersão completa em um universo totalmente diferente.',
-          'A direção destacou a entrega da intérprete já nas primeiras semanas de ensaio em estúdio.'
-        ]
-      },
-      {
-        id: 14, featured: false, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Finanças', source: 'Exemplo',
-        title: 'Educação financeira ganha força com foco em reserva de emergência e controle de despesas fixas',
-        summary: 'Especialistas apontam que separar metas de curto prazo e revisar assinaturas mensais são os passos mais eficazes.',
-        image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'O interesse por planejamento financeiro pessoal segue em alta, impulsionado pela busca por mais previsibilidade no orçamento familiar.',
-          'A recomendação central dos analistas continua sendo estruturar uma reserva de liquidez antes de avançar para ativos de maior volatilidade.'
-        ]
-      },
-      {
-        id: 15, featured: false, daysAgo: 0, dateLabel: 'Texto de exemplo', category: 'Mineração', source: 'Exemplo',
-        title: 'Setor de mineração acelera automação de frotas e manutenção preditiva em operações de grande porte',
-        summary: 'Investimentos em telemetria e gestão de ativos reduzem paradas não planejadas e elevam a segurança operacional.',
-        image: 'https://images.unsplash.com/photo-1578319439584-104c94d37305?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'Mineradoras têm ampliado o uso de sensores embarcados e rotinas padronizadas de inspeção para aumentar a disponibilidade mecânica de equipamentos pesados.',
-          'Além do ganho de produtividade, a previsibilidade na manutenção contribui diretamente para reduzir custos operacionais e riscos em campo.'
-        ]
-      },
-      {
-        id: 16, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Bolsa de Valores', source: 'Exemplo',
-        title: 'Ações ligadas a commodities e infraestrutura lideram volume de negociações no pregão',
-        summary: 'Investidores acompanham dados externos e expectativas de demanda global por minério e energia.',
-        image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'O pregão registrou maior apetite por papéis de empresas exportadoras e companhias com geração de caixa consistente.',
-          'Analistas reforçam a importância de diversificação setorial e visão de longo prazo diante das oscilações diárias.'
-        ]
-      },
-      {
-        id: 17, featured: false, daysAgo: 1, dateLabel: 'Texto de exemplo', category: 'Mercado Financeiro', source: 'Exemplo',
-        title: 'Mercado financeiro reavalia projeções de juros e câmbio para o próximo trimestre',
-        summary: 'Relatórios de bancos e corretoras apontam maior cautela com indicadores de inflação e atividade industrial.',
-        image: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1000&q=80',
-        gallery: [],
-        body: [
-          'A leitura dos próximos indicadores econômicos deve nortear a precificação de renda fixa e câmbio nas próximas semanas.',
-          'Gestores destacam que a alocação equilibrada segue como estratégia central para atravessar períodos de maior incerteza.'
-        ]
-      },
-      // Mais antigas (Arquivo - sempre com miniatura)
-      {
-        id: 8, featured: false, daysAgo: 5, dateLabel: 'Texto de exemplo', category: 'Bastidores', source: 'Exemplo',
-        title: 'Temporada de eventos literários e feiras de livros registra recorde de público em diversas capitais',
-        summary: 'Encontros com autores, oficinas e lançamentos independentes movimentam o mercado editorial.',
-        image: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80',
-        gallery: [],
-        body: [
-          'Feiras e festivais literários confirmaram a força do contato presencial entre leitores, autores e editoras independentes em todo o país.'
-        ]
-      },
-      {
-        id: 9, featured: false, daysAgo: 6, dateLabel: 'Texto de exemplo', category: 'Economia', source: 'Exemplo',
-        title: 'Setor de serviços mantém trajetória de expansão apoiado pela modernização logística',
-        summary: 'Investimentos em automação e atendimento ágil ajudam a sustentar o desempenho do segmento.',
-        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80',
-        gallery: [],
-        body: [
-          'A digitalização de processos internos e a melhoria nos prazos de entrega têm sido determinantes para a competitividade do setor de serviços.'
-        ]
-      },
-      {
-        id: 10, featured: false, daysAgo: 8, dateLabel: 'Texto de exemplo', category: 'Tecnologia', source: 'Exemplo',
-        title: 'Ferramentas de produtividade móvel ganham destaque no trabalho em campo e gestão remota',
-        summary: 'Aplicativos leves e sincronização em nuvem reduzem retrabalho e agilizam tomadas de decisão.',
-        image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80',
-        gallery: [],
-        body: [
-          'Equipes operacionais e gestores buscam cada vez mais soluções simples, rápidas e confiáveis para acompanhar indicadores direto do celular.'
-        ]
-      },
-      {
-        id: 11, featured: false, daysAgo: 10, dateLabel: 'Texto de exemplo', category: 'TV', source: 'Exemplo',
-        title: 'Fotografia em locações reais volta a ser prioridade nas grandes séries dramáticas',
-        summary: 'Diretores destacam o ganho de autenticidade ao filmar fora de estúdios fechados.',
-        image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80',
-        gallery: [],
-        body: [
-          'O retorno às locações externas traz luz natural e texturas reais que elevam a imersão do espectador.'
-        ]
-      }
-    ];
+    let ARTICLES = [];
 
     const defaultState = {
       userName: '',
@@ -1912,7 +1718,7 @@
 
     // ---------- Notícias: lista gravada a cada 30 min pelo coletor (GitHub) ----------
     const LISTA = 'https://raw.githubusercontent.com/rotinamais/rotinamais.github.io/fique-ligado-noticias/noticias.json';
-    const EXEMPLOS = ARTICLES;
+    const EXEMPLOS = ARTICLES = [];     // os textos de exemplo do modelo não aparecem mais
     let ultimaBusca = 0;
 
     function quando(ms) {
@@ -1954,11 +1760,11 @@
         ARTICLES = l.length ? l : EXEMPLOS;
         if (l.length) mostrarAtualizacao(d.atualizado);
         if (l.length && !l.some(a => a.featured)) l.slice(0, 3).forEach(a => { a.featured = true; });
-        aviso.textContent = !l.length ? 'As matérias abaixo são textos de exemplo. As notícias de verdade ainda não foram ligadas.'
+        aviso.textContent = !l.length ? 'Ainda não há notícias na lista. Tente de novo em alguns minutos.'
           : navigator.onLine === false ? 'Sem internet: mostrando as últimas notícias guardadas.' : '';
       } catch (e) {
         aviso.textContent = ARTICLES === EXEMPLOS
-          ? 'Sem conexão com as notícias. As matérias abaixo são textos de exemplo.'
+          ? 'Sem conexão com as notícias. Confira a internet e abra de novo.'
           : 'Sem conexão: mostrando as últimas notícias carregadas.';
       }
       renderSources();
@@ -2223,6 +2029,7 @@
     conferirAvisos();
     retomarToken();
     voltarDoGoogle();
+    document.getElementById('aviso').textContent = 'Carregando notícias…';
     carregarNoticias();
     // Ao voltar para o app depois de um tempo, busca de novo
     document.addEventListener('visibilitychange', () => {
