@@ -8,6 +8,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Fique Ligado" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Fique Ligado" />
+  <meta property="og:description" content="Notícias de Vazante e região, economia, esportes e mais, com resumo." />
+  <meta property="og:url" content="https://rotinamais.github.io/fique-ligado/" />
+  <meta property="og:image" content="https://rotinamais.github.io/fique-ligado/icon-512.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple.png" />
   <title>Fique Ligado — Sua informação em tempo real</title>
@@ -995,6 +1000,9 @@
     .reader-body:has(p) { margin-top: 20px; }
     .reader-body .nota-ia { font: 400 0.8rem/1.4 'Inter', sans-serif; color: var(--text-muted); }
     .conta { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); overflow-wrap: anywhere; }
+    .btn-app { width: 100%; margin: 0 0 10px; border: 0; font-family: inherit; font-size: 0.95rem; cursor: pointer; }
+    #instalarCorpo + .btn-app { margin-top: 16px; }
+    footer p { margin-bottom: 14px; }
     .btn-mais { display: block; width: 100%; margin-top: 16px; padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--primary); font: 700 0.92rem 'Inter', sans-serif; cursor: pointer; }
     [hidden] { display: none !important; }
     .source-badge { max-width: 100%; white-space: normal; }
@@ -1124,6 +1132,7 @@
   </main>
 
   <footer class="container">
+    <p><button class="btn-ghost" onclick="compartilharApp()">↗ Compartilhar o app</button></p>
     <strong>Fique Ligado</strong> • Sua informação em tempo real<br/>
     © 2026 Fique Ligado. Todos os direitos reservados.
   </footer>
@@ -1179,6 +1188,8 @@
         </div>
       </details>
 
+      <button class="btn-origem btn-app" onclick="compartilharApp()">↗ Compartilhar o app</button>
+
       <details class="acc" id="avisosCaixa" hidden>
         <summary>🔔 Notificações <span>▾</span></summary>
         <div class="acc-body">
@@ -1225,6 +1236,7 @@
         <button class="btn-ghost" onclick="fecharInstalar()">✕ Fechar</button>
       </div>
       <div id="instalarCorpo"></div>
+      <button class="btn-origem btn-app" onclick="compartilharApp()">↗ Compartilhar o app</button>
     </div>
   </div>
 
@@ -1769,6 +1781,17 @@
       }
       renderSources();
       renderFeed();
+    }
+
+    // ---------- Compartilhar o app ----------
+    async function compartilharApp() {
+      const url = 'https://rotinamais.github.io/fique-ligado/';
+      const text = 'Fique Ligado: notícias de Vazante e região, economia, esportes e mais, com resumo. Abre no Android e no iPhone:';
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Fique Ligado', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(text + ' ' + url); showSimpleToast('Link copiado. É só colar na conversa.'); }
+      catch (e) { showSimpleToast(url); }
     }
 
     // ---------- Instalar ----------

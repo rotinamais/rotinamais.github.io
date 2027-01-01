@@ -1,4 +1,4 @@
-const C='fique-ligado-11',I='fique-ligado-img',AV='fique-ligado-avisos',LISTA='https://raw.githubusercontent.com/rotinamais/rotinamais.github.io/fique-ligado-noticias/noticias.json',SH=['./','manifest.json','icon-192.png','icon-512.png','apple.png','inter.woff2','merri4.woff2','merri7.woff2'];
+const C='fique-ligado-12',I='fique-ligado-img',AV='fique-ligado-avisos',LISTA='https://raw.githubusercontent.com/rotinamais/rotinamais.github.io/fique-ligado-noticias/noticias.json',SH=['./','manifest.json','icon-192.png','icon-512.png','apple.png','inter.woff2','merri4.woff2','merri7.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(SH.map(x=>new Request(x,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // O endereço é dividido com outros apps: só mexe nos caches deste
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fique-ligado-')&&x!==C&&x!==I&&x!==AV).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
