@@ -1165,6 +1165,7 @@
           </div>
           <div id="contaGoogle" class="conta" hidden>
             <p id="contaTexto"></p>
+            <p id="contaAviso" class="aviso" style="margin:0" role="status"></p>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn-ghost" id="contaEntrar" onclick="botaoSincronizar()">Entrar com Google</button>
               <button class="btn-ghost" id="contaSair" onclick="sairGoogle()" hidden>Sair da conta</button>
@@ -1987,15 +1988,17 @@
         client_id: GOOGLE_ID, redirect_uri: VOLTA, response_type: 'token', state: estado,
         scope: 'openid email profile https://www.googleapis.com/auth/drive.appdata'
       });
-      if (state.conta) p.set('login_hint', state.conta.email); else p.set('prompt', 'select_account');
+      if (state.conta && state.conta.email) p.set('login_hint', state.conta.email);
+      if (!state.conta) p.set('prompt', 'select_account'); else if (state.conta.semDrive) p.set('prompt', 'consent');
       location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p);
     }
 
     async function google(url, op = {}) {
       const r = await fetch(url, Object.assign({}, op, { headers: Object.assign({ Authorization: 'Bearer ' + token.t }, op.headers) }));
-      if (r.status === 401) { token = null; }
-      if (!r.ok) throw new Error('Google ' + r.status);
-      return r.json();
+      if (r.status === 401) token = null;
+      if (!r.ok) throw new Error('erro ' + r.status);
+      const x = await r.text();
+      return x ? JSON.parse(x) : {};          // arquivo recém-criado vem vazio
     }
 
     // Volta da tela do Google: o token vem no # do endereço
@@ -2004,20 +2007,42 @@
       if (!h.get('state')) return;
       history.replaceState(null, '', location.pathname);
       guarda.por('fiqueLigadoLogin', null);
-      if (!pedido || pedido.estado !== h.get('state') || Date.now() - pedido.em > 15 * 60000) return;
-      if (!h.get('access_token')) return showSimpleToast('Login cancelado.');
+      if (!pedido || pedido.estado !== h.get('state') || Date.now() - pedido.em > 15 * 60000) return resultado('O login demorou ou começou em outra janela. Toque em entrar de novo.');
+      if (!h.get('access_token')) return resultado(h.get('error') === 'access_denied' ? 'O login foi cancelado, ou esta conta Google não está na lista de liberadas.' : 'O Google não concluiu o login (' + (h.get('error') || 'sem resposta') + ').');
       token = { t: h.get('access_token'), ate: Date.now() + (Number(h.get('expires_in')) - 60) * 1000 };
-      if (!(h.get('scope') || '').includes('drive.appdata')) return showSimpleToast('Faltou permitir o espaço do app no Drive. Entre de novo e marque a opção.');
+      let etapa = 'ler seu nome';
       try {
         const u = await google('https://www.googleapis.com/oauth2/v3/userinfo');
         const outra = state.conta && state.conta.id !== u.sub;
-        state.conta = { id: u.sub, email: u.email, nome: u.given_name || u.name || '' };
+        state.conta = { id: u.sub, email: u.email || '', nome: u.given_name || u.name || '', semDrive: !(h.get('scope') || '').includes('drive.appdata') };
         if (outra) { state.savedIds = []; state.salvas = {}; state.marcas = {}; state.prefsEm = 0; }
-        await sincronizar();
-        if (!state.userName && state.conta.nome) { state.userName = state.conta.nome; state.loggedIn = true; persist(); }
+        // Entrar já vale, mesmo que o Drive falhe depois
+        if (!state.userName && state.conta.nome) { state.userName = state.conta.nome; state.loggedIn = true; }
+        aplicando = true; persist(); aplicando = false;
         aplicarTudo();
-        showSimpleToast('Conta conectada e salvos sincronizados.');
-      } catch (e) { showSimpleToast('Não consegui falar com o Google. Tente de novo.'); }
+        if (state.conta.semDrive) token = null;
+        if (state.conta.semDrive) return resultado('Você entrou, mas falta permitir o espaço do app no Drive. Toque em "Permitir e sincronizar" e marque a caixinha na tela do Google.');
+        guardarToken();
+        etapa = 'sincronizar no Drive';
+        await sincronizar();
+        aplicarTudo();
+        resultado('Conta conectada e salvos sincronizados.', true);
+      } catch (e) { resultado('Não consegui ' + etapa + ' (' + e.message + '). Toque em sincronizar para tentar de novo.'); }
+    }
+
+    // O resultado fica escrito na tela da conta até a próxima tentativa
+    function resultado(msg, ok) {
+      state.contaAviso = ok ? '' : msg;
+      aplicando = true; persist(); aplicando = false;
+      mostrarConta();
+      showSimpleToast(msg);
+      if (!document.querySelector('.overlay.open')) { openSettings(); document.getElementById('contaGoogle').closest('details').open = true; }
+    }
+
+    // O acesso vale 1 hora: guarda só enquanto o app está aberto, para não pedir de novo a cada recarga
+    function guardarToken() { try { sessionStorage.setItem('fiqueLigadoAcesso', JSON.stringify(token)); } catch (e) {} }
+    function retomarToken() {
+      try { const g = JSON.parse(sessionStorage.getItem('fiqueLigadoAcesso')); if (state.conta && g && g.ate > Date.now()) token = g; } catch (e) {}
     }
 
     function juntar(fora) {
@@ -2049,6 +2074,7 @@
       await google(`${U}/${id}?uploadType=media&fields=id`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ salvas: state.salvas, marcas: state.marcas, prefs, prefsEm: state.prefsEm || 0 }) });
       state.sincronizado = Date.now();
       state.pendente = false;
+      state.contaAviso = '';
       aplicando = true; persist(); aplicando = false;
       mostrarConta();
     }
@@ -2071,12 +2097,14 @@
     }
 
     function botaoSincronizar() {
-      if (token && token.ate > Date.now()) sincronizar().then(() => { aplicarTudo(); showSimpleToast('Tudo sincronizado.'); }).catch(() => showSimpleToast('Não consegui sincronizar. Tente de novo.'));
+      if (token && token.ate > Date.now()) sincronizar().then(() => { aplicarTudo(); showSimpleToast('Tudo sincronizado.'); }).catch(e => resultado('Não consegui sincronizar (' + e.message + '). Tente de novo.'));
       else entrarGoogle();
     }
 
     function sairGoogle() {
       token = null;
+      try { sessionStorage.removeItem('fiqueLigadoAcesso'); } catch (e) {}
+      state.contaAviso = '';
       delete state.conta;
       delete state.sincronizado;
       state.pendente = false;
@@ -2089,13 +2117,16 @@
       document.getElementById('contaGoogle').hidden = !GOOGLE_ID;
       const c = state.conta;
       document.getElementById('contaTexto').textContent = !c ? 'Entre para ter seus salvos, nome e preferências no Android e no iPhone.'
-        : c.email + (state.pendente ? ' • há mudanças para sincronizar' : state.sincronizado ? ' • sincronizado ' + quando(state.sincronizado).dateLabel.replace(' • ', ' às ').toLowerCase() : '');
-      document.getElementById('contaEntrar').textContent = c ? 'Sincronizar agora' : 'Entrar com Google';
+        
+        : '✓ Conectado: ' + c.email + (state.pendente ? ' • há mudanças para sincronizar' : state.sincronizado ? ' • sincronizado ' + quando(state.sincronizado).dateLabel.replace(' • ', ' às ').toLowerCase() : '');
+      document.getElementById('contaEntrar').textContent = c ? (c.semDrive ? 'Permitir e sincronizar' : 'Sincronizar agora') : 'Entrar com Google';
       document.getElementById('contaSair').hidden = !c;
+      document.getElementById('contaAviso').textContent = state.contaAviso || '';
     }
 
     init();
     mostrarConta();
+    retomarToken();
     voltarDoGoogle();
     carregarNoticias();
     // Ao voltar para o app depois de um tempo, busca de novo
