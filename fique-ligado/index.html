@@ -1179,6 +1179,17 @@
         </div>
       </details>
 
+      <details class="acc" id="avisosCaixa" hidden>
+        <summary>🔔 Notificações <span>▾</span></summary>
+        <div class="acc-body">
+          <p id="avisosTexto" role="status"></p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-ghost" id="avisosBotao" onclick="botaoAvisos()">Ligar notificações</button>
+            <button class="btn-ghost" id="avisosTeste" onclick="testarAviso()" hidden>Enviar teste</button>
+          </div>
+        </div>
+      </details>
+
       <details class="acc">
         <summary>📰 Fontes de Notícias <span>▾</span></summary>
         <div class="acc-body">
@@ -2124,8 +2135,92 @@
       document.getElementById('contaAviso').textContent = state.contaAviso || '';
     }
 
+    // ---------- Notificações: um aviso a cada 3 h com todas as notícias novas ----------
+    // Endereço do serviço no Google Apps Script; enquanto estiver vazio, a opção não aparece.
+    const SERVIDOR = '';
+    const TEM_AVISO = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+    async function servidor(pedido) {
+      const r = await fetch(SERVIDOR, pedido ? { method: 'POST', body: JSON.stringify(pedido) } : {});
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.erro || 'sem resposta');
+      return d;
+    }
+
+    function bytesDaChave(t) {
+      const s = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+      return Uint8Array.from(s, c => c.charCodeAt(0));
+    }
+
+    async function inscrever() {
+      const reg = await navigator.serviceWorker.ready, { chave } = await servidor();
+      let s = await reg.pushManager.getSubscription();
+      const atual = s && s.options.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      if (s && atual !== chave) { await s.unsubscribe(); s = null; }
+      if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesDaChave(chave) });
+      await servidor({ acao: 'entrar', destino: s.endpoint });
+      state.avisos = Date.now();
+      persist();
+      return s;
+    }
+
+    async function botaoAvisos() {
+      const b = document.getElementById('avisosBotao');
+      b.disabled = true;
+      try {
+        if (state.avisos) {
+          const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+          if (s) { await servidor({ acao: 'sair', destino: s.endpoint }).catch(() => {}); await s.unsubscribe(); }
+          state.avisos = 0;
+          persist();
+          showSimpleToast('Notificações desligadas.');
+        } else {
+          // O pedido de permissão precisa vir direto do toque
+          const p = await Notification.requestPermission();
+          if (p === 'granted') {
+            // O primeiro aviso conta só o que chegar daqui para frente
+            const c = await caches.open('fique-ligado-avisos');
+            await c.put('vistos', new Response(JSON.stringify(ARTICLES.map(a => a.id))));
+            await inscrever();
+            showSimpleToast('Notificações ligadas.');
+          }
+        }
+        mostrarAvisos();
+      } catch (e) { mostrarAvisos('Não consegui concluir (' + e.message + '). Tente de novo.'); }
+      b.disabled = false;
+    }
+
+    async function testarAviso() {
+      try {
+        const s = await inscrever();
+        await servidor({ acao: 'teste', destino: s.endpoint });
+        mostrarAvisos('Teste enviado: o aviso deve chegar em alguns segundos.');
+      } catch (e) { mostrarAvisos('O teste falhou (' + e.message + ').'); }
+    }
+
+    function mostrarAvisos(msg) {
+      document.getElementById('avisosCaixa').hidden = !SERVIDOR;
+      const t = document.getElementById('avisosTexto'), b = document.getElementById('avisosBotao');
+      const bloqueado = TEM_AVISO && Notification.permission === 'denied';
+      b.hidden = !TEM_AVISO || (bloqueado && !state.avisos);
+      b.textContent = state.avisos ? 'Desligar' : 'Ligar notificações';
+      document.getElementById('avisosTeste').hidden = !state.avisos || bloqueado;
+      t.textContent = msg || (!TEM_AVISO
+        ? (IPHONE ? 'No iPhone, as notificações só funcionam no app da Tela de Início: no Safari, toque em Compartilhar e em Adicionar à Tela de Início, e abra por lá.' : 'Este navegador não recebe notificações.')
+        : bloqueado ? 'As notificações estão bloqueadas. Libere nas configurações do celular: Apps › Fique Ligado › Notificações.'
+        : state.avisos ? 'Ligadas: um aviso às 6h, 9h, 12h, 15h, 18h e 21h, só quando houver notícia nova.'
+        : 'Receba um aviso a cada 3 horas, das 6h às 21h, com todas as notícias novas.');
+    }
+
+    // De tempos em tempos confirma a inscrição, que o celular pode trocar sozinho
+    function conferirAvisos() {
+      mostrarAvisos();
+      if (SERVIDOR && TEM_AVISO && state.avisos && Notification.permission === 'granted' && Date.now() - state.avisos > 3 * 864e5) inscrever().catch(() => {});
+    }
+
     init();
     mostrarConta();
+    conferirAvisos();
     retomarToken();
     voltarDoGoogle();
     carregarNoticias();
