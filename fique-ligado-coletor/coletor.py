@@ -129,11 +129,11 @@ def materias(b):
 
 
 def completar(x):
-    """Matéria local sem data ou sem foto: lê esses dois dados na própria página (só o cabeçalho dela)."""
+    """Matéria sem data ou sem foto: lê esses dois dados na própria página. Devolve False se a página não abriu."""
     try:
         p = baixar(x['link'], 600_000).decode('utf8', 'ignore')
     except Exception:
-        return
+        return False
     def meta(n):
         for m in re.findall(r'<meta\b[^>]*>', p):
             if re.search(r'(property|name|itemprop)=["\']' + n + r'["\']', m):
@@ -149,8 +149,9 @@ def completar(x):
             if m:
                 x['data'] = data(f'{m[3]}-{m[2]}-{m[1]}T{int(m[4] or 0):02}:{m[5] or "00"}:00')
     if not x['imagem']:
-        i = meta('og:image')
-        x['imagem'] = i if i.startswith('https://') and not re.search(r'logo|default|favicon', i, re.I) else ''
+        i = re.sub(r'^http:', 'https:', meta('og:image') or meta('twitter:image'))
+        x['imagem'] = i if i.startswith('https://') and not re.search(r'logo|default|favicon|placeholder', i, re.I) else ''
+    return True
 
 
 # ---------- Resumo completo por IA (Gemini, uso gratuito) ----------
@@ -293,14 +294,18 @@ def ler(canal, antigas):
     out.sort(key=lambda x: -(x['data'] or AGORA))
     out = out[:POR_CANAL]
     for x in out:
-        if x['categoria'] == REG and not (x['data'] and x['imagem']):
+        if not (x['data'] and x['imagem']):
             v = antigas.get(x['id'])
-            if v and v.get('lido'):
-                x['lido'] = 1
+            if v and v.get('lido') == 2:                  # já leu a página antes: não abre de novo
+                x['lido'] = 2
                 x['data'], x['imagem'] = x['data'] or v['data'], x['imagem'] or v['imagem']
-            else:
-                x['lido'] = 1
-                completar(x)
+            elif completar(x):
+                x['lido'] = 2
+    # Foto repetida em várias matérias do mesmo site é a marca dele, não a foto da notícia
+    fotos = [x['imagem'] for x in out]
+    for x in out:
+        if x['imagem'] and fotos.count(x['imagem']) > 2:
+            x['imagem'] = ''
     return [x for x in out if x['data'] and AGORA - x['data'] < 30 * DIA]
 
 
